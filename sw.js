@@ -1,5 +1,5 @@
-var C='eq-v3';
-var F=['./','index.html','v003.html','manifest.json','icon.svg','css/base3.css','js/store.js','js/ui.js','js/skin3.js','js/capilar3.js','js/leitura3.js','js/app3.js'];
+var C='eq-v4';
+var F=['./','index.html','v004.html','manifest.json','icon.svg','css/base4.css','js/store.js','js/ui.js','js/skin3.js','js/capilar3.js','js/leitura4.js','js/app4.js'];
 self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(F)}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==C}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(function(r){var cp=r.clone();caches.open(C).then(function(c){c.put(e.request,cp)});return r}).catch(function(){return caches.match(e.request)}))});
