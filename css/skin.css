@@ -1,0 +1,16 @@
+body[data-page=skin]{--acc:#db2777;--acc2:#fb923c;--soft:#fdecf4}
+body[data-page=skin] .hero{--h1:#ec4899;--h2:#fb923c}
+.skhead{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.navb{width:40px;height:40px;border-radius:14px;background:#fff;box-shadow:var(--sh);font-size:22px;color:#84969b;display:grid;place-items:center;line-height:1}
+.prog{margin:0 0 14px}
+.prog b{font-size:15px}
+.steps{margin:0 0 14px}
+.step{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:17px;background:#fff;box-shadow:var(--sh);margin:0 0 9px;transition:.2s}
+.step.done{background:#fff1f8;box-shadow:none;border:1px solid #fbcfe8}
+.chk{width:28px;height:28px;border-radius:50%;border:2px solid #e3dde1;display:grid;place-items:center;flex:none;font-size:15px;color:#fff;font-weight:800}
+.step.done .chk{background:#db2777;border-color:#db2777}
+.step b{font-weight:650;font-size:15.5px}
+.step.done b{color:#9d174d;text-decoration:line-through}
+.del{margin-left:auto;color:#be123c;font-size:22px;line-height:1;padding:2px 6px}
+.addbox{margin:0 0 12px}
+.addbox .inp{padding:12px 13px}
