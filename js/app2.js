@@ -137,5 +137,6 @@
   }
   EQ.draw=draw;
   window.addEventListener('hashchange',draw);
+  if('serviceWorker' in navigator&&location.protocol.indexOf('https')===0){navigator.serviceWorker.register('sw.js').catch(function(){})}
   draw();
 })();
