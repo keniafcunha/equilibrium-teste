@@ -68,15 +68,19 @@
     document.body.setAttribute('data-page',p?id:(id==='config'?'config':'home'));
     document.getElementById('top').innerHTML=topHtml();
     var view=document.getElementById('view');
+    view.innerHTML='';
+    var box=document.createElement('div');
+    box.id='pg';
+    view.appendChild(box);
     if(p){
       if(atual!==id&&p.enter)p.enter();
-      view.innerHTML=p.render();
-      if(p.mount)p.mount(view);
+      box.innerHTML=p.render();
+      if(p.mount)p.mount(box);
     } else if(id==='config'){
-      view.innerHTML=configHtml();
-      mountConfig(view);
+      box.innerHTML=configHtml();
+      mountConfig(box);
     } else {
-      view.innerHTML=homeHtml();
+      box.innerHTML=homeHtml();
     }
     document.getElementById('tabs').innerHTML=tabsHtml(id);
     atual=id;
