@@ -1,5 +1,5 @@
-var C='eq-v2';
-var F=['./','index.html','manifest.json','icon.svg','css/base2.css','js/store.js','js/ui.js','js/skin2.js','js/capilar2.js','js/leitura2.js','js/app2.js'];
+var C='eq-v3';
+var F=['v003.html','./','index.html','manifest.json','icon.svg','css/base3.css','js/store.js','js/ui.js','js/skin3.js','js/capilar3.js','js/leitura3.js','js/app3.js'];
 var F=['./','index.html','manifest.json','icon.svg','css/base.css','css/skin.css','css/capilar.css','css/leitura.css','js/store.js','js/ui.js','js/skin.js','js/capilar.js','js/leitura.js','js/app.js'];
 self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(F)}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==C}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
