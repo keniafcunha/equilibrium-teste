@@ -38,7 +38,7 @@
         else if(fm+fn>0)cls='part';
         else cls='none';
       }
-      if(s===hoje)cls=(cls==='fut'?'today':'')?cls+' today':cls;
+      if(s===hoje)cls=cls+' today';
       if(cls.indexOf('full')>=0)comp++;else if(cls.indexOf('part')>=0)parc++;else if(cls.indexOf('none')>=0)vaz++;
       dias.push({w:EQ.WDS[d.getDay()],cls:cls});
     }
