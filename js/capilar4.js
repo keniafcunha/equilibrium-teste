@@ -61,11 +61,18 @@
     for(var i=0;i<7;i++){h+='<option value="'+i+'"'+(i===+sel?' selected':'')+'>'+EQ.WDL[i]+'</option>'}
     return h;
   }
+  function opcoesLav(sel){
+    var l=EQ.state.cap.lav;if(l==null)l=1;
+    var h='<option value="-1"'+((+l)<0?' selected':'')+'>nenhum</option>';
+    for(var i=0;i<7;i++){h+='<option value="'+i+'"'+(i===+l?' selected':'')+'>'+EQ.WDL[i]+'</option>'}
+    return h;
+  }
   function configHtml(){
     var c=EQ.state.cap;
     var h='<h2 class="sec">Dias da semana</h2><div class="card">';
     h+='<div class="cfg"><label>Dia de hidratar<select id="capD1">'+opcoesDia(c.d1)+'</select></label><label>Dia alternado<select id="capD2">'+opcoesDia(c.d2)+'</select></label></div>';
-    h+='<p class="tiny mut" style="margin:0">No dia de hidratar é sempre hidratação. No dia alternado o ciclo é: 1ª semana nutrição, 2ª restauração, 3ª nutrição, 4ª umectação.</p></div>';
+    h+='<div class="cfg"><label>Dia de lavagem normal<select id="capLav">'+opcoesLav()+'</select></label></div>';
+    h+='<p class="tiny mut" style="margin:0">No dia de hidratar é sempre hidratação. No dia alternado o ciclo é: 1ª semana nutrição, 2ª restauração, 3ª nutrição, 4ª umectação. Nos outros dias é dia livre: o de lavagem normal só lava, os demais ficam sem lavagem.</p></div>';
     return h;
   }
   function openDia(s){
@@ -77,7 +84,7 @@
       var T=EQ.TIPOS[k];
       h+='<button class="opt'+(t===k?' on':'')+'" data-setdia="'+k+'"><span class="ic" style="background:'+T.bg+'">'+T.e+'</span><span><b>'+T.n+'</b><small class="mut">'+T.d+'</small></span></button>';
     });
-    h+='<button class="opt'+(t?'':' on')+'" data-setdia="off"><span class="ic" style="background:#efe8dd">🚫</span>x';
+    h+='<button class="opt'+(t?'':' on')+'" data-setdia="off"><span class="ic" style="background:#efe8dd">🚫</span><span><b>Sem tratamento</b><small class="mut">'+(lav(d)?'Só lavagem normal.':'Sem lavagem.')+'</small></span></button>';
     UI.sheet(h);
   }
   function mount(root){
@@ -90,10 +97,11 @@
       if(t.hasAttribute('data-feito')){var s=t.getAttribute('data-feito');var F=EQ.state.cap.feito;F[s]=!F[s];EQ.save();EQ.draw();return}
       if(t.hasAttribute('data-dia')){openDia(t.getAttribute('data-dia'));return}
     });
-    var d1=root.querySelector('#capD1'),d2=root.querySelector('#capD2');
+    var d1=root.querySelector('#capD1'),d2=root.querySelector('#capD2'),lv=root.querySelector('#capLav');
     function ch(){EQ.state.cap.d1=+d1.value;EQ.state.cap.d2=+d2.value;EQ.save();EQ.draw();UI.toast('Dias atualizados')}
     if(d1)d1.addEventListener('change',ch);
     if(d2)d2.addEventListener('change',ch);
+    if(lv)lv.addEventListener('change',function(){EQ.state.cap.lav=+lv.value;EQ.save();EQ.draw();UI.toast('Dias atualizados')});
   }
   document.addEventListener('click',function(e){
     var t=e.target.closest&&e.target.closest('[data-setdia]');
