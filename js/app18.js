@@ -94,7 +94,7 @@
     return '<div class="phead"><span class="badge">⚙️</span><span class="eyebrow">Configurações</span><h1>Seus dados</h1><p class="sub">Ficam salvos só nesse aparelho.</p>'+ART+'</div>'+
     '<div class="page"><div class="card"><b>Backup</b><p class="tiny mut" style="margin:8px 0 14px">Baixe um arquivo com tudo: skin care, cronograma capilar e leitura. Se trocar de celular ou reinstalar, restaure esse arquivo.</p>'+
     '<button class="btn wide" data-bk-dl>⬇️ Baixar backup</button>'+
-    '<label class="btn line wide" style="margin-top:10px">⬆️ Restaurar backup<input type="file" id="bkFile" accept="application/json,.json" hidden></label></div>'+
+    '<label class="btn line wide" style="margin-top:10px">⬆️ Restaurar backup<input type="file" id="bkFile" hidden></label></div>'+
     '<div class="card" style="margin-top:12px"><b>🎯 Meta de leitura</b><p class="tiny mut" style="margin:8px 0 12px">Quantos livros você quer ler por ano. A meta aparece na página de leitura.</p><div class="row"><input class="inp" type="number" inputmode="numeric" id="cfgMeta" value="'+(+EQ.state.ler.meta||12)+'" style="width:110px"><span class="tiny mut">livros por ano</span></div></div>'+
     '<div class="card" style="margin-top:12px"><b>Equilibrium · versão 018</b><p class="tiny mut" style="margin:8px 0 0">App leve, funciona offline e fica na sua tela de início.</p></div></div>';
   }
