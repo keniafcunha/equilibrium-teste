@@ -35,7 +35,39 @@
   if(!state.ler.livros)state.ler.livros=[];
   if(state.cap.d1==null)state.cap.d1=2;
   if(state.cap.d2==null)state.cap.d2=5;
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){if(window.UI)UI.toast('Sem espaço para salvar 😕 faça backup e apague capas grandes.');return false}}
+  var BKA='equilibrium_bk_auto';
+  function save(){
+    var s=JSON.stringify(state);
+    try{localStorage.setItem(KEY,s)}
+    catch(e){
+      try{localStorage.removeItem(BKA);localStorage.setItem(KEY,s)}
+      catch(e2){if(window.UI)UI.toast('Sem espaço para salvar 😕 faça backup e apague capas grandes.');return false}
+    }
+    autoBk();
+    return true;
+  }
+  function autoBk(){
+    try{
+      var arr=[];try{var r=localStorage.getItem(BKA);if(r)arr=JSON.parse(r)}catch(e){}
+      if(!Array.isArray(arr))arr=[];
+      var d=iso(new Date());
+      var snap={dia:d,em:Date.now(),dados:state};
+      if(arr.length&&arr[0]&&arr[0].dia===d){arr[0]=snap}else{arr.unshift(snap)}
+      if(arr.length>3)arr.length=3;
+      try{localStorage.setItem(BKA,JSON.stringify(arr))}catch(e){arr.length=1;try{localStorage.setItem(BKA,JSON.stringify(arr))}catch(e2){}}
+    }catch(e){}
+  }
+  function autosList(){try{var a=JSON.parse(localStorage.getItem(BKA)||'[]');return a.map(function(x){return {em:x.em,dia:x.dia}})}catch(e){return []}}
+  function restoreAuto(i){
+    try{
+      var a=JSON.parse(localStorage.getItem(BKA)||'[]');
+      var s=a[i||0];if(!s||!s.dados)throw new Error('x');
+      var d=s.dados;if(!d.skin||!d.ler)throw new Error('x');
+      state=d;if(!state.cap)state.cap={d1:2,d2:5,over:{},feito:{}};
+      if(!state.skin.log)state.skin.log={};if(!state.ler.livros)state.ler.livros=[];
+      setTimeout(function(){try{save()}catch(e){}},0);return true;
+    }catch(e){return false}
+  }
   function seg(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var w=x.getDay();x.setDate(x.getDate()+(w===0?-6:1-w));return x}
   function ancora(){return seg(new Date(state.criado||Date.now()))}
   var CICLO=['nutricao','restauracao','nutricao','umectacao'];
@@ -59,8 +91,9 @@
     if(!state.ler.livros)state.ler.livros=[];
     save();return true;
   }
+  autoBk();
   window.EQ={pages:{},KEY:KEY,MONTHS:MONTHS,WDL:WDL,WDS:WDS,TIPOS:TIPOS,CICLO:CICLO,
     state:state,save:save,iso:iso,parseIso:parseIso,hoje:hoje,addDays:addDays,novoId:novoId,
     seg:seg,tipoDoDia:tipoDoDia,ciclo:ciclo,inicial:inicial,exportTxt:exportTxt,importTxt:importTxt,
-    setState:function(x){state=x}};
+    setState:function(x){state=x},autos:autosList,restoreAuto:restoreAuto};
 })();
