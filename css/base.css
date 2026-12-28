@@ -109,3 +109,11 @@ textarea.inp{min-height:96px;resize:vertical}
 .tabs button.on{background:linear-gradient(95deg,var(--acc),var(--acc2));color:#fff}
 .toast{position:fixed;left:50%;bottom:106px;transform:translate(-50%,8px);background:#241f1c;color:#fff;font-size:13.5px;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:20;max-width:88vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.top{position:sticky;top:0;z-index:9;padding:10px 0 8px;background:rgba(250,246,241,.93);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topwrap{max-width:520px;margin:0 auto;padding:0 18px;display:flex;align-items:center;gap:10px}
+.brand{flex:0 0 auto;font:600 19px/1 ui-serif,Georgia,"Times New Roman",serif;background:linear-gradient(95deg,var(--h1),var(--h2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--h1)}
+.seg.area{flex:1;min-width:0;margin:0;padding:4px;gap:4px}
+.seg.area button{padding:9px 0;font-size:13.5px;white-space:nowrap}
+.page{padding-top:18px}
+.cover.img{background-size:cover;background-position:50% 50%;color:transparent;box-shadow:0 2px 8px rgba(70,50,30,.18)}
+#lvCapaFile{padding:9px 10px;font-size:13px}
