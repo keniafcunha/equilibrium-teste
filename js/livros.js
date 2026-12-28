@@ -29,7 +29,7 @@ s+='<div class="card"><div class="row"><b>🎯 Meta de '+l.ano+'</b><span class=
 s+='<div class="goalline"><b>'+n+'</b><span>de '+m+' livros</span></div><div class="pips">'+pips+'</div><div class="bar"><i style="width:'+pc+'%"></i></div>';
 s+='<p class="mut small" style="margin:10px 0 0">'+(n>=m?'Meta batida! 🎉':'Faltam '+(m-n)+' '+(m-n===1?'livro':'livros')+' em '+l.ano)+'</p></div>';
 var rk=l.livros.filter(function(b){return (+b.nota||0)>0}).slice().sort(function(a,b){return ((b.nota||0)-(a.nota||0))||((+b.paginas||0)-(+a.paginas||0))}).slice(0,3);
-if(rk.length){s+='<h2 class="sec">🏆 Top 3</h2>';for(i=0;i<rk.length;i++){var b=rk[i];s+='<div class="rk"><span class="medal">'+['🥇','🥈','🥉'][i]+'</span>'+cov(b,'sm')<div class="grow"><b>'+esc(b.titulo)+'</b><div class="mut small">'+esc(b.autor||'sem autor')+'</div></div><span class="mini-st">'+(b.nota||0)+' ★</span></div>';}}
+if(rk.length){s+='<h2 class="sec">🏆 Top 3</h2>';for(i=0;i<rk.length;i++){var b=rk[i];s+='<div class="rk"><span class="medal">'+['🥇','🥈','🥉'][i]+'</span>'+cov(b,'sm')+'<div class="grow"><b>'+esc(b.titulo)+'</b><div class="mut small">'+esc(b.autor||'sem autor')+'</div></div><span class="mini-st">'+(b.nota||0)+' ★</span></div>';}}
 var ativos=l.livros.filter(function(b){return !done(b)}),atras=0;
 for(i=0;i<ativos.length;i++)if(flag(ativos[i]).c==='late')atras++;
 s+='<div class="row" style="margin:22px 4px 10px"><b>Minha estante</b><span class="grow"></span>'+(l.livros.length?'<span class="flag '+(atras?'late':'ok')+'">'+(atras?'Leitura atrasada':'Leitura em dia ✓')+'</span>':'')+'</div>';
