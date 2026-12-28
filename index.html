@@ -10,20 +10,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="css/base15.css">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="css/base.css?v=1">
 </head>
-<body data-page="home">
-<header class="top" id="top"></header>
+<body>
 <main id="view"></main>
 <nav class="tabs" id="tabs"></nav>
-<div class="ov" id="ov"></div>
-<div class="sh" id="sh"><div class="sh-in" id="shIn"></div></div>
 <div class="toast" id="toast"></div>
-<script src="js/store.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/skin5.js"></script>
-<script src="js/capilar4.js"></script>
-<script src="js/leitura6.js"></script>
-<script src="js/app21.js"></script>
+<script src="js/app.js?v=1"></script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
 </body>
 </html>
