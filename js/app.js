@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var VER='1.0';
+var VER='1.1';
 var KEY='equilibrium_skin_v1';
 var AUTOKEY='equilibrium_skin_auto';
 var DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
@@ -33,6 +33,7 @@ function load(){
 try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==='object'&&o.log&&typeof o.log==='object'){S=o}}}catch(e){}
 if(!S)S=inicial();
 if(!S.log)S.log={};
+if(!S.leitura)S.leitura={ano:2027,meta:6,livros:[]};
 }
 function save(){
 try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Não consegui salvar 😕')}
@@ -164,18 +165,19 @@ s+='</div>';
 return s;
 }
 function vTabs(){
-var it=[['rotina','🧴','Rotina'],['resumo','📊','Resumo'],['ajustes','⚙️','Ajustes']],s='';
+var it=[['resumo','📊','Resumo'],['rotina','🧴','Rotina'],['livros','📚','Livros'],['ajustes','⚙️','Ajustes']],s='';
 for(var i=0;i<it.length;i++){
 s+='<button data-tab="'+it[i][0]+'" class="'+(tab===it[i][0]?'on':'')+'"><span>'+it[i][1]+'</span><b>'+it[i][2]+'</b></button>';
 }
 return s;
 }
-var aba='manha',dia=hojeIso(),tab='rotina';
+var aba='manha',dia=hojeIso(),tab='resumo';
 function render(reset){
 var v=document.getElementById('view');var t=document.getElementById('tabs');
 if(!v||!t)return;
 t.innerHTML=vTabs();
-v.innerHTML=tab==='resumo'?vResumo():(tab==='ajustes'?vAjustes():vRotina());
+if(document.body)document.body.setAttribute('data-page',tab==='livros'?'leitura':'skin');
+v.innerHTML=tab==='resumo'?vResumo():(tab==='ajustes'?vAjustes():(tab==='livros'&&window.LIVROS?window.LIVROS.view():vRotina()));
 if(reset){try{window.scrollTo(0,0)}catch(e){}}
 }
 function baixarBk(){
@@ -189,9 +191,9 @@ toast('Backup baixado');
 }
 function restaurar(txt){
 try{
-var o=JSON.parse(txt);var d=(o&&o.dados)?o.dados:o;
+var o=JSON.parse(txt);var d=(o&&o.dados)?o.dados:o;if(window.LIVROS&&window.LIVROS.fromLegacy&&window.LIVROS.fromLegacy(d))return;
 if(!d||!d.log||typeof d.log!=='object')throw new Error('invalido');
-S=d;if(!S.log)S.log={};save();render(true);toast('Backup restaurado');
+S=d;if(!S.log)S.log={};if(!S.leitura)S.leitura={ano:2027,meta:6,livros:[]};save();render(true);toast('Backup restaurado');
 }catch(e){toast('Arquivo inválido')}
 }
 function onClick(e){
@@ -213,6 +215,7 @@ rd.onload=function(){restaurar(String(rd.result||''))};
 rd.readAsText(f);
 }
 }
+window.EQ={s:function(){return S},save:save,render:render,toast:toast,esc:esc,hoje:hojeIso,parseIso:parseIso,iso:iso,addDays:addDays,ler:function(){if(!S.leitura)S.leitura={ano:2027,meta:6,livros:[]};return S.leitura}};
 function init(){
 var h=new Date().getHours();
 aba=(h>=5&&h<12)?'manha':'noite';
