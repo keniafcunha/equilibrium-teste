@@ -11,16 +11,16 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="css/base.css?v=2">
+<link rel="stylesheet" href="css/base.css?v=3">
 </head>
 <body data-page="skin">
 <main id="view"></main>
 <nav class="tabs" id="tabs"></nav>
 <div class="toast" id="toast"></div>
-<script src="js/livros.js?v=2"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/livros.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
 <script>
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){})})}
 </script>
 </body>
 </html>
