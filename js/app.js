@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var VER='1.1';
+var VER='1.2';
 var KEY='equilibrium_skin_v1';
 var AUTOKEY='equilibrium_skin_auto';
 var DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
@@ -109,7 +109,7 @@ var hj=hojeIso(),ont=iso(addDays(parseIso(hj),-1));
 var arr=ROTINA[aba],f=nFeitos(k,aba),tot=arr.length,pct=Math.round(f*100/tot);
 var s='';
 s+='<div class="page">';
-s+='<div class="hero"><span class="eyebrow">Equilibrium · rotina de pele</span><h1>Skin care</h1></div>';
+s+='<div class="hero"><span class="eyebrow">Skin care · rotina</span><h1>Rotina da pele</h1></div>';
 s+='<div class="card datenav"><button class="navb" data-dia="-1" aria-label="Dia anterior">‹</button><div class="di"><b>'+rotuloDia(k)+'</b><span class="mut">'+DIAS[d.getDay()]+', '+d.getDate()+' de '+MESES[d.getMonth()]+'</span></div><button class="navb" data-dia="1" aria-label="Próximo dia"'+(k>=hj?' disabled':'')+'>›</button></div>';
 if(k===hj&&hora<5){s+='<button class="hint" data-godia="'+ont+'">🌙 É madrugada. Se você acabou de fazer a rotina de antes de dormir, registre em <b>ontem</b>.</button>'}
 else if(k===ont&&hora<5){s+='<button class="hint" data-godia="'+hj+'">Você está registrando em <b>ontem</b> (madrugada). Toque para usar hoje.</button>'}
@@ -144,7 +144,7 @@ var mc=contasMes(hjD);
 var mesTxt=MESES[hjD.getMonth()].charAt(0).toUpperCase()+MESES[hjD.getMonth()].slice(1);
 var s='';
 s+='<div class="page">';
-s+='<div class="hero"><span class="eyebrow">Equilibrium · skin care</span><h1>Resumo</h1></div>';
+s+='<div class="hero"><span class="eyebrow">Skin care · resumo</span><h1>Resumo da pele</h1></div>';
 s+='<div class="card"><div class="row"><b>Sua semana</b><span class="grow"></span><span class="mut small">'+range+'</span></div><div class="mut small" style="margin-top:2px">Semana de segunda a domingo</div>';
 s+='<div class="wbar"><div class="row"><span>☀️ Manhãs completas</span><span class="grow"></span><b>'+cs.manha+' de 7</b></div><div class="bar"><i style="width:'+pm+'%"></i></div></div>';
 s+='<div class="wbar"><div class="row"><span>🌙 Noites completas</span><span class="grow"></span><b>'+cs.noite+' de 7</b></div><div class="bar"><i style="width:'+pn+'%"></i></div></div>';
@@ -160,24 +160,35 @@ var s='';
 s+='<div class="page">';
 s+='<div class="hero"><span class="eyebrow">Equilibrium</span><h1>Ajustes</h1></div>';
 s+='<div class="card"><b>Backup</b><p class="mut small" style="margin:6px 0 12px">Seus registros ficam salvos só neste celular. Baixe uma cópia para guardar ou restaurar em outro aparelho.</p><div class="btns"><button class="btn" data-bk>Baixar backup</button><button class="btn line" data-bkin>Restaurar</button></div><input id="bkFile" type="file" accept=".json,application/json,text/plain" style="display:none"></div>';
-s+='<div class="card"><b>Sobre</b><p class="mut small" style="margin:6px 0 0">Equilibrium · skin care · versão '+VER+'</p></div>';
+s+='<div class="card"><b>Sobre</b><p class="mut small" style="margin:6px 0 0">Equilibrium · skin care e leitura · versão '+VER+'</p></div>';
 s+='</div>';
 return s;
 }
-function vTabs(){
-var it=[['resumo','📊','Resumo'],['rotina','🧴','Rotina'],['livros','📚','Livros'],['ajustes','⚙️','Ajustes']],s='';
-for(var i=0;i<it.length;i++){
-s+='<button data-tab="'+it[i][0]+'" class="'+(tab===it[i][0]?'on':'')+'"><span>'+it[i][1]+'</span><b>'+it[i][2]+'</b></button>';
+function tabsArea(){
+if(area==='leitura')return [['livros','📚','Estante'],['ajustes','⚙️','Ajustes']];
+return [['resumo','📊','Resumo'],['rotina','🧴','Rotina'],['ajustes','⚙️','Ajustes']];
 }
+function vTabs(){
+var it=tabsArea(),s='';
+for(var i=0;i<it.length;i++){s+='<button data-tab="'+it[i][0]+'" class="'+(tab===it[i][0]?'on':'')+'"><span>'+it[i][1]+'</span><b>'+it[i][2]+'</b></button>';}
 return s;
 }
-var aba='manha',dia=hojeIso(),tab='resumo';
+function vTopo(){
+return '<div class="topwrap"><span class="brand">Equilibrium</span><div class="seg area"><button data-area="skin" class="'+(area==='skin'?'on':'')+'">🧴 Skin care</button><button data-area="leitura" class="'+(area==='leitura'?'on':'')+'">📚 Leitura</button></div></div>';
+}
+var aba='manha',dia=hojeIso(),area='skin',tab='resumo';
+try{var av=localStorage.getItem('equilibrium_area');if(av==='leitura'||av==='skin')area=av}catch(e){}
+if(area==='leitura')tab='livros';
 function render(reset){
-var v=document.getElementById('view');var t=document.getElementById('tabs');
+var v=document.getElementById('view');var t=document.getElementById('tabs');var tp=document.getElementById('top');
 if(!v||!t)return;
+if(tp)tp.innerHTML=vTopo();
+var it=tabsArea(),ok=false;
+for(var i=0;i<it.length;i++)if(it[i][0]===tab)ok=true;
+if(!ok)tab=it[0][0];
 t.innerHTML=vTabs();
-if(document.body)document.body.setAttribute('data-page',tab==='livros'?'leitura':'skin');
-v.innerHTML=tab==='resumo'?vResumo():(tab==='ajustes'?vAjustes():(tab==='livros'&&window.LIVROS?window.LIVROS.view():vRotina()));
+if(document.body)document.body.setAttribute('data-page',area==='leitura'?'leitura':'skin');
+v.innerHTML=(tab==='resumo'?vResumo():(tab==='ajustes'?vAjustes():(tab==='livros'&&window.LIVROS?window.LIVROS.view():vRotina())));
 if(reset){try{window.scrollTo(0,0)}catch(e){}}
 }
 function baixarBk(){
@@ -197,9 +208,10 @@ S=d;if(!S.log)S.log={};if(!S.leitura)S.leitura={ano:2027,meta:6,livros:[]};save(
 }catch(e){toast('Arquivo inválido')}
 }
 function onClick(e){
-var el=(e.target&&e.target.closest)?e.target.closest('[data-tab],[data-dia],[data-aba],[data-tog],[data-godia],[data-bk],[data-bkin]'):null;
+var el=(e.target&&e.target.closest)?e.target.closest('[data-tab],[data-area],[data-dia],[data-aba],[data-tog],[data-godia],[data-bk],[data-bkin]'):null;
 if(!el)return;
 if(el.hasAttribute('data-tab')){tab=el.getAttribute('data-tab');render(true);return}
+if(el.hasAttribute('data-area')){var na=el.getAttribute('data-area');if(na!==area){area=na;try{localStorage.setItem('equilibrium_area',area)}catch(e){};if(window.LIVROS&&window.LIVROS.reset)window.LIVROS.reset();tab=(area==='leitura'?'livros':'resumo');render(true)}return}
 if(el.hasAttribute('data-aba')){aba=el.getAttribute('data-aba');render(false);return}
 if(el.hasAttribute('data-tog')){toggle(dia,aba,el.getAttribute('data-tog'));render(false);return}
 if(el.hasAttribute('data-godia')){var g=el.getAttribute('data-godia');if(g>hojeIso())return;dia=g;tab='rotina';render(true);return}
