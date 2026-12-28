@@ -24,7 +24,7 @@ function estrelas(n){var s='';for(var i=1;i<=5;i++)s+='<button class="stbtn'+(i<
 function vLista(){
 var l=L(),n=lidosAno(),m=+l.meta||6,pc=Math.min(100,Math.round(n*100/m)),pips='',i;
 for(i=0;i<m&&i<24;i++)pips+='<span class="pip'+(i<n?' on':'')+'"></span>';
-var s='<div class="page"><div class="hero"><span class="eyebrow">Leitura · estante</span><h1>Minha estante</h1></div>';
+var s='<div class="page"><div class="hero"><span class="eyebrow">Leitura · resumo</span><h1>Resumo da leitura</h1></div>';
 s+=citaDestaque();
 s+='<div class="card"><div class="row"><b>🎯 Meta de '+l.ano+'</b><span class="grow"></span><button class="lnk" data-eqmeta>Ajustar</button></div>';
 s+='<div class="goalline"><b>'+n+'</b><span>de '+m+' livros</span></div><div class="pips">'+pips+'</div><div class="bar"><i style="width:'+pc+'%"></i></div>';
@@ -32,13 +32,17 @@ s+='<p class="mut small" style="margin:10px 0 0">'+(n>=m?'Meta batida! 🎉':'Fa
 s+=cardStreak();
 var rk=l.livros.filter(function(b){return (+b.nota||0)>0}).slice().sort(function(a,b){return ((b.nota||0)-(a.nota||0))||((+b.paginas||0)-(+a.paginas||0))}).slice(0,3);
 if(rk.length){s+='<h2 class="sec">🏆 Top 3</h2>';for(i=0;i<rk.length;i++){var b=rk[i];s+='<div class="rk"><span class="medal">'+['🥇','🥈','🥉'][i]+'</span>'+cov(b,'sm')+'<div class="grow"><b>'+esc(b.titulo)+'</b><div class="mut small">'+esc(b.autor||'sem autor')+'</div></div><span class="mini-st">'+(b.nota||0)+' ★</span></div>';}}
+s+=cardStats()+bCitas();return s+'</div>';}
+function vLista(){
+var l=L(),i;
+var s='<div class="page"><div class="hero"><span class="eyebrow">Leitura · estante</span><h1>Minha estante</h1></div>';
 var ativos=l.livros.filter(function(b){return !done(b)}),atras=0;
 for(i=0;i<ativos.length;i++)if(flag(ativos[i]).c==='late')atras++;
 s+='<div class="row" style="margin:22px 4px 10px"><b>Minha estante</b><span class="grow"></span>'+(l.livros.length?'<span class="flag '+(atras?'late':'ok')+'">'+(atras?'Leitura atrasada':'Leitura em dia ✓')+'</span>':'')+'</div>';
 if(!l.livros.length)s+='<div class="card mut small">Sua estante está vazia. Adicione o primeiro livro com páginas e sua avaliação.</div>';
 for(i=0;i<l.livros.length;i++){var k=l.livros[i],f=flag(k),pp=ppd(k);
 s+='<button class="bk" data-livro="'+k.id+'">'+cov(k,'')+'<span class="bki"><b>'+esc(k.titulo)+'</b><span class="mut small">'+esc(k.autor||'sem autor')+'</span><span class="bar"><i style="width:'+prog(k)+'%"></i></span><span class="mut small">'+(+k.lidas||0)+' de '+(+k.paginas||'?')+' pág.'+(pp&&!done(k)?' · '+pp+' pág./dia':'')+'</span><span class="flag '+f.c+'">'+f.t+'</span></span></button>';}
-s+=cardStats()+bCitas()+bFila();
+s+=bFila();
 s+='<button class="lnk wide" data-novolivro>＋ Adicionar livro</button></div>';return s;
 }
 function campos(b){
@@ -127,5 +131,5 @@ for(var i=0;i<l.livros.length;i++)if(String(l.livros[i].titulo||'').toLowerCase(
 l.livros.push({id:nid(),titulo:t,autor:o.autor||'',paginas:+o.paginas||0,lidas:+o.lidas||0,inicio:o.inicio||'',fim:o.fim||'',nota:+o.nota||0,notas:o.notas||o.anotacoes||o.obs||''});n++;});
 G().save();G().render(true);G().toast(n?n+' livro(s) importado(s) do app antigo':'Nenhum livro novo no backup');return true;
 }
-window.LIVROS={view:view,click:click,fromLegacy:fromLegacy,reset:function(){modo='lista';verId=null}};
+window.LIVROS={view:view,viewResumo:vResumoLeitura,click:click,fromLegacy:fromLegacy,reset:function(){modo='lista';verId=null}};
 })();
