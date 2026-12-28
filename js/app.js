@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var VER='1.3';
+var VER='1.4';
 var KEY='equilibrium_skin_v1';
 var AUTOKEY='equilibrium_skin_auto';
 var DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
@@ -165,8 +165,8 @@ s+='</div>';
 return s;
 }
 function tabsArea(){
-if(area==='leitura')return [['livros','📚','Estante'],['ajustes','⚙️','Ajustes']];
-return [['resumo','📊','Resumo'],['rotina','🧴','Rotina'],['ajustes','⚙️','Ajustes']];
+if(area==='leitura')return [['livros','📚','Estante']];
+return [['resumo','📊','Resumo'],['rotina','🧴','Rotina']];
 }
 function vTabs(){
 var it=tabsArea(),s='';
@@ -174,7 +174,7 @@ for(var i=0;i<it.length;i++){s+='<button data-tab="'+it[i][0]+'" class="'+(tab==
 return s;
 }
 function vTopo(){
-return '<div class="topwrap"><span class="brand">Equilibrium</span><div class="seg area"><button data-area="skin" class="'+(area==='skin'?'on':'')+'">🧴 Skin care</button><button data-area="leitura" class="'+(area==='leitura'?'on':'')+'">📚 Leitura</button></div></div>';
+return '<div class="topwrap"><span class="brand">Equilibrium</span><div class="seg area"><button data-area="skin" class="'+(area==='skin'?'on':'')+'">🧴 Skin care</button><button data-area="leitura" class="'+(area==='leitura'?'on':'')+'">📚 Leitura</button></div><button class="gear'+(tab==='ajustes'?' on':'')+'" data-tab="ajustes" aria-label="Ajustes" title="Ajustes">⚙️</button></div>';
 }
 var aba='manha',dia=hojeIso(),area='skin',tab='resumo';
 try{var av=localStorage.getItem('equilibrium_area');if(av==='leitura'||av==='skin')area=av}catch(e){}
@@ -184,7 +184,7 @@ var v=document.getElementById('view');var t=document.getElementById('tabs');var 
 if(!v||!t)return;
 if(tp)tp.innerHTML=vTopo();
 var it=tabsArea(),ok=false;
-for(var i=0;i<it.length;i++)if(it[i][0]===tab)ok=true;
+for(var i=0;i<it.length;i++)if(it[i][0]===tab)ok=true;if(tab==='ajustes')ok=true;
 if(!ok)tab=it[0][0];
 t.innerHTML=vTabs();
 if(document.body)document.body.setAttribute('data-page',area==='leitura'?'leitura':'skin');
