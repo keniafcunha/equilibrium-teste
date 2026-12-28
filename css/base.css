@@ -121,3 +121,8 @@ textarea.inp{min-height:96px;resize:vertical}
 .qt{display:block;padding:9px 0;border-top:1px solid rgba(0,0,0,.07);font-size:14px;line-height:1.45}.qt:first-of-type{border-top:0}.qt span{display:block}.qt .lnk{font-size:12px}
 
 .gear{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line,#e6ddd3);background:#fff;font-size:17px;line-height:1;display:grid;place-items:center;color:inherit;padding:0}.gear.on{border-color:transparent;background:linear-gradient(95deg,var(--acc),var(--acc2));color:#fff}
+
+.qcard{position:relative;margin:0 0 16px;padding:24px 20px 18px;border-radius:22px;background:linear-gradient(135deg,#e3f5f2,#fdecf4);box-shadow:0 8px 22px rgba(15,118,110,.10);overflow:hidden}
+.qmark{display:block;font:700 54px/0.5 ui-serif,Georgia,"Times New Roman",serif;color:var(--h2);opacity:.55;margin:0 0 14px}
+.qtext{font:italic 500 21px/1.45 ui-serif,Georgia,"Times New Roman",serif;background:linear-gradient(95deg,var(--h1),var(--h2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--h1);letter-spacing:.1px}
+.qby{display:block;margin-top:14px;font-size:12.5px;opacity:.72;font-style:normal}
