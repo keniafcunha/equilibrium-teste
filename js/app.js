@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var VER='1.5';
+var VER='1.6';
 var KEY='equilibrium_skin_v1';
 var AUTOKEY='equilibrium_skin_auto';
 var DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
@@ -165,7 +165,7 @@ s+='</div>';
 return s;
 }
 function tabsArea(){
-if(area==='leitura')return [['livros','📚','Estante']];
+if(area==='leitura')return [['lresumo','📊','Resumo'],['livros','📚','Estante']];
 return [['resumo','📊','Resumo'],['rotina','🧴','Rotina']];
 }
 function vTabs(){
@@ -188,7 +188,7 @@ for(var i=0;i<it.length;i++)if(it[i][0]===tab)ok=true;if(tab==='ajustes')ok=true
 if(!ok)tab=it[0][0];
 t.innerHTML=vTabs();
 if(document.body)document.body.setAttribute('data-page',area==='leitura'?'leitura':'skin');
-v.innerHTML=(tab==='resumo'?vResumo():(tab==='ajustes'?vAjustes():(tab==='livros'&&window.LIVROS?window.LIVROS.view():vRotina())));
+v.innerHTML=(tab==='resumo'?vResumo():(tab==='ajustes'?vAjustes():(tab==='lresumo'&&window.LIVROS?window.LIVROS.viewResumo():(tab==='livros'&&window.LIVROS?window.LIVROS.view():vRotina()))));
 if(reset){try{window.scrollTo(0,0)}catch(e){}}
 }
 function baixarBk(){
