@@ -21,7 +21,7 @@ return {c:'ok',t:'Em dia ✓',d:'Meta de '+pp+' pág./dia'+(sobra>=0?' · '+sobr
 }
 function lidosAno(){var l=L(),a=String(l.ano);return l.livros.filter(function(b){return done(b)&&((b.fim&&String(b.fim).slice(0,4)===a)||(!b.fim&&b.inicio&&String(b.inicio).slice(0,4)===a))}).length}
 function estrelas(n){var s='';for(var i=1;i<=5;i++)s+='<button class="stbtn'+(i<=n?' on':'')+'" data-eqn="'+i+'">★</button>';return s}
-function vLista(){
+function vResumoLeitura(){
 var l=L(),n=lidosAno(),m=+l.meta||6,pc=Math.min(100,Math.round(n*100/m)),pips='',i;
 for(i=0;i<m&&i<24;i++)pips+='<span class="pip'+(i<n?' on':'')+'"></span>';
 var s='<div class="page"><div class="hero"><span class="eyebrow">Leitura · resumo</span><h1>Resumo da leitura</h1></div>';
