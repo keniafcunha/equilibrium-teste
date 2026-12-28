@@ -178,7 +178,7 @@ return '<div class="topwrap"><span class="brand">Equilibrium</span><div class="s
 }
 var aba='manha',dia=hojeIso(),area='skin',tab='resumo';
 try{var av=localStorage.getItem('equilibrium_area');if(av==='leitura'||av==='skin')area=av}catch(e){}
-if(area==='leitura')tab='livros';
+if(area==='leitura')tab='lresumo';
 function render(reset){
 var v=document.getElementById('view');var t=document.getElementById('tabs');var tp=document.getElementById('top');
 if(!v||!t)return;
@@ -211,7 +211,7 @@ function onClick(e){
 var el=(e.target&&e.target.closest)?e.target.closest('[data-tab],[data-area],[data-dia],[data-aba],[data-tog],[data-godia],[data-bk],[data-bkin]'):null;
 if(!el)return;
 if(el.hasAttribute('data-tab')){tab=el.getAttribute('data-tab');render(true);return}
-if(el.hasAttribute('data-area')){var na=el.getAttribute('data-area');if(na!==area){area=na;try{localStorage.setItem('equilibrium_area',area)}catch(e){};if(window.LIVROS&&window.LIVROS.reset)window.LIVROS.reset();tab=(area==='leitura'?'livros':'resumo');render(true)}return}
+if(el.hasAttribute('data-area')){var na=el.getAttribute('data-area');if(na!==area){area=na;try{localStorage.setItem('equilibrium_area',area)}catch(e){};if(window.LIVROS&&window.LIVROS.reset)window.LIVROS.reset();tab=(area==='leitura'?'lresumo':'resumo');render(true)}return}
 if(el.hasAttribute('data-aba')){aba=el.getAttribute('data-aba');render(false);return}
 if(el.hasAttribute('data-tog')){toggle(dia,aba,el.getAttribute('data-tog'));render(false);return}
 if(el.hasAttribute('data-godia')){var g=el.getAttribute('data-godia');if(g>hojeIso())return;dia=g;tab='rotina';render(true);return}
