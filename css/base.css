@@ -126,3 +126,5 @@ textarea.inp{min-height:96px;resize:vertical}
 .qmark{display:block;font:700 54px/0.5 ui-serif,Georgia,"Times New Roman",serif;color:var(--h2);opacity:.55;margin:0 0 14px}
 .qtext{font:italic 500 21px/1.45 ui-serif,Georgia,"Times New Roman",serif;background:linear-gradient(95deg,var(--h1),var(--h2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--h1);letter-spacing:.1px}
 .qby{display:block;margin-top:14px;font-size:12.5px;opacity:.72;font-style:normal}
+
+.qctx{display:block;margin-top:5px;font-size:12.5px;opacity:.62;font-style:normal}
