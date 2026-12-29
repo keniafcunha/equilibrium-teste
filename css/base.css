@@ -149,3 +149,9 @@ textarea.inp{min-height:96px;resize:vertical}
 .evbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
 .evbar.n{background:#f3e6d9}
 .evbar.n i{background:linear-gradient(90deg,#c98a1b,#f2b34a)}
+.step{align-items:center}
+.stepmain{display:flex;gap:12px;align-items:flex-start;flex:1;min-width:0;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:0}
+.step.skip{background:#f7f1ea}
+.step.skip .stx b{text-decoration:line-through;opacity:.6}
+.stepskip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;font:inherit;font-size:12px;font-weight:700;color:var(--mut);padding:6px 10px;white-space:nowrap}
+.step.skip .stepskip{background:#fde8e4;border-color:transparent;color:#b3261e}
