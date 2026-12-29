@@ -8,13 +8,17 @@ var D=[
 {t:'Amanhã, amanhã e ainda outro amanhã',a:'Gabrielle Zevin',k:'Filme · cinema',d:'12 de novembro de 2027',n:'Drama de dois amigos que criam videogames juntos.',c:15777258}
 ]},
 {sec:'Sem data fechada',it:[
-{t:'Quarta Asa',a:'Rebecca Yarros',k:'Série · Prime Video',d:'',n:'Gravação começa em abril de 2027; estreia provável em 2028.',c:14407898},
 {t:'Melhor que os Filmes',a:'Lynn Painter',k:'Filme · Netflix',d:'',n:'Previsto para 2027.',c:11182600}
 ]},
 {sec:'Para ler por gênero (fora das adaptações)',it:[
 {t:'De Sangue e Cinzas',a:'Jennifer L. Armentrout',k:'Romantasia',d:'',n:'4,2 no Goodreads, cerca de 900 mil avaliações.',c:14105538},
 {t:'Os Sete Maridos de Evelyn Hugo',a:'Taylor Jenkins Reid',k:'Romance · drama',d:'',n:'4,39 no Goodreads.',c:8354226},
 {t:'Nunca Minta',a:'Freida McFadden',k:'Suspense',d:'',n:'Ainda sem adaptação.',c:13198561}
+]},
+{sec:'Hot (+18) — bem picante, com história',it:[
+{t:'Corte de Névoa e Fúria',a:'Sarah J. Maas',k:'Romantasia · vol. 2',d:'',n:'Continuação de Corte de Espinhos e Rosas: cenas bem explícitas e trama cheia de reviravoltas.',c:14315081},
+{t:'Perseguindo Adeline',a:'H. D. Carlton',k:'Dark romance +18',d:'',n:'Obsessão, suspense e cenas intensas. Tem gatilhos (perseguição e violência).',c:12992962},
+{t:'Twisted Love',a:'Ana Huang',k:'Romance hot',d:'',n:'Química forte e cenas quentes, com trama de vingança e o irmão do melhor amigo.',c:12940491}
 ]}
 ];
 var CSS='.sugh{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.6;margin:18px 4px 8px}'
