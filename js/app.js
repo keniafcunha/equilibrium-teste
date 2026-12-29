@@ -59,6 +59,38 @@ function marcados(day,aba){var l=S.log[day];return (l&&l[aba])?l[aba]:null}
 function marcado(day,aba,id){var m=marcados(day,aba);return !!(m&&m[id])}
 function nFeitos(day,aba){var m=marcados(day,aba);if(!m)return 0;var a=ROTINA[aba],c=0;for(var i=0;i<a.length;i++){if(m[a[i].id])c++}return c}
 function completo(day,aba){return nFeitos(day,aba)>=ROTINA[aba].length}
+var MOT=['Sem tempo','Cansaço','Esquecimento','Pele sensível'];
+var ndOpen=false,hAno=0,hMes=0;
+function nd(day,aba){var l=S.log[day];return (l&&l.nd&&l.nd[aba])?l.nd[aba]:''}
+function setNd(day,aba,mot){
+var l=S.log[day];if(!l){l={};S.log[day]=l}
+if(!l.nd)l.nd={};
+if(mot){l.nd[aba]=mot}else{delete l.nd[aba]}
+var vn=true;for(var k in l.nd){vn=false;break}
+if(vn)delete l.nd;
+var vz=true;for(var k2 in l){vz=false;break}
+if(vz)delete S.log[day];
+save();
+}
+function diaOk(k){return completo(k,'manha')&&completo(k,'noite')}
+function streak(){
+var hj=hojeIso(),d=parseIso(hj),n=0,i,k;
+if(!diaOk(hj))d=addDays(d,-1);
+for(i=0;i<3650;i++){k=iso(d);if(diaOk(k)){n++;d=addDays(d,-1)}else break}
+return n;
+}
+function melhorStreak(){
+var ks=Object.keys(S.log).sort(),best=0,cur=0,prev=null,i,k;
+for(i=0;i<ks.length;i++){k=ks[i];if(!diaOk(k))continue;if(prev&&iso(addDays(parseIso(prev),1))===k)cur++;else cur=1;if(cur>best)best=cur;prev=k}
+return best;
+}
+function blocoNaoDeu(k,aba){
+var m=nd(k,aba),s='';
+if(m){s+='<div class="card"><div class="row"><b>Hoje não deu</b><span class="grow"></span><button class="lnk" data-ndrm>desmarcar</button></div><div class="mut small" style="margin-top:4px">Motivo: '+esc(m)+'</div></div>';return s}
+s+='<button class="lnk wide" data-ndtog>'+(ndOpen?'Escolha o motivo:':'🙅 Hoje não deu')+'</button>';
+if(ndOpen){s+='<div class="ndchips">';for(var i=0;i<MOT.length;i++){s+='<button data-ndm="'+esc(MOT[i])+'">'+esc(MOT[i])+'</button>'}s+='</div>'}
+return s;
+}
 function toggle(day,aba,id){
 var l=S.log[day];if(!l){l={};S.log[day]=l}
 if(!l[aba])l[aba]={};
@@ -115,6 +147,7 @@ if(k===hj&&hora<5){s+='<button class="hint" data-godia="'+ont+'">🌙 É madruga
 else if(k===ont&&hora<5){s+='<button class="hint" data-godia="'+hj+'">Você está registrando em <b>ontem</b> (madrugada). Toque para usar hoje.</button>'}
 s+='<div class="seg"><button data-aba="manha" class="'+(aba==='manha'?'on':'')+'">☀️ Manhã</button><button data-aba="noite" class="'+(aba==='noite'?'on':'')+'">🌙 Noite</button></div>';
 s+='<div class="card prog"><div class="row"><b>'+f+' de '+tot+' passos</b><span class="grow"></span><span class="mut small">'+pct+'%</span></div><div class="bar"><i style="width:'+pct+'%"></i></div>'+(f>=tot?'<div class="donenote">Rotina da '+(aba==='manha'?'manhã':'noite')+' completa ✓</div>':'')+'</div>';
+s+=blocoNaoDeu(k,aba);
 s+='<div class="steps">';
 for(var i=0;i<arr.length;i++){
 var p=arr[i],on=marcado(k,aba,p.id);
@@ -149,11 +182,57 @@ s+='<div class="card"><div class="row"><b>Sua semana</b><span class="grow"></spa
 s+='<div class="wbar"><div class="row"><span>☀️ Manhãs completas</span><span class="grow"></span><b>'+cs.manha+' de 7</b></div><div class="bar"><i style="width:'+pm+'%"></i></div></div>';
 s+='<div class="wbar"><div class="row"><span>🌙 Noites completas</span><span class="grow"></span><b>'+cs.noite+' de 7</b></div><div class="bar"><i style="width:'+pn+'%"></i></div></div>';
 s+='<div class="drows">'+rows+'</div></div>';
+var stk=streak(),bstk=melhorStreak();
+s+='<div class="card"><div class="row"><b>🔥 Sequência</b><span class="grow"></span><span class="mut small">dia completo = manhã e noite</span></div><div class="goalline"><b>'+stk+'</b><span>'+(stk===1?'dia seguido':'dias seguidos')+'</span></div><div class="mut small" style="margin-top:6px">Melhor sequência: '+bstk+' '+(bstk===1?'dia':'dias')+'</div></div>';
 s+='<div class="card"><div class="row"><b>'+mesTxt+' de '+hjD.getFullYear()+'</b><span class="grow"></span><span class="mut small">no mês</span></div>';
 s+='<div class="mstats"><div class="mstat"><span class="mico">☀️</span><b>'+mc.man+'</b><span class="mlbl">manhãs completas</span></div><div class="mstat"><span class="mico">🌙</span><b>'+mc.noi+'</b><span class="mlbl">noites completas</span></div></div>';
 s+='<p class="mut small" style="margin:12px 0 0">'+(mc.pman||mc.pnoi?'Parciais no mês: '+mc.pman+' manhã(s) e '+mc.pnoi+' noite(s).':'Só conta a rotina completa do período.')+'</p></div>';
 s+='</div>';
 return s;
+}
+function vHistorico(){
+var hj=hojeIso(),now=new Date();
+if(!hAno){hAno=+hj.slice(0,4);hMes=+hj.slice(5,7)}
+var first=new Date(hAno,hMes-1,1),last=new Date(hAno,hMes,0),nD=last.getDate();
+var lead=(first.getDay()+6)%7,tm=ROTINA.manha.length,tn=ROTINA.noite.length;
+var cells='',i,full=0,mh=0,nh=0,nn=0,pt=0;
+for(i=0;i<lead;i++)cells+='<span class="hcel hblank"></span>';
+for(i=1;i<=nD;i++){
+var k=iso(new Date(hAno,hMes-1,i)),fut=k>hj;
+var cm=nFeitos(k,'manha'),cn=nFeitos(k,'noite'),dn=nd(k,'manha')||nd(k,'noite');
+var cls='hcel';
+if(fut)cls+=' fut';
+else if(cm>=tm&&cn>=tn){cls+=' full';full++}
+else if(cm>0||cn>0){cls+=' part';pt++}
+else if(dn){cls+=' nd';nn++}
+if(!fut){if(cm>=tm)mh++;if(cn>=tn)nh++}
+cells+='<button class="'+cls+'" data-godia="'+k+'"'+(fut?' disabled':'')+'>'+i+'</button>';
+}
+var mNome=MESES[hMes-1];mNome=mNome.charAt(0).toUpperCase()+mNome.slice(1);
+var canNext=(hAno<now.getFullYear()||(hAno===now.getFullYear()&&hMes<now.getMonth()+1));
+var s='<div class="page"><div class="hero"><span class="eyebrow">Skin care · histórico</span><h1>Histórico do mês</h1></div>';
+s+='<div class="card"><div class="datenav"><button class="navb" data-hnav="-1" aria-label="Mês anterior">‹</button><div class="di"><b>'+mNome+' de '+hAno+'</b><span class="mut small">'+full+(full===1?' dia completo':' dias completos')+'</span></div><button class="navb" data-hnav="1" aria-label="Próximo mês"'+(canNext?'':' disabled')+'>›</button></div>';
+var wd=['seg','ter','qua','qui','sex','sáb','dom'];s+='<div class="hwd">';for(i=0;i<7;i++)s+='<span>'+wd[i]+'</span>';s+='</div>';
+s+='<div class="hgrid">'+cells+'</div>';
+s+='<div class="legend"><span><i class="dot full"></i>completo</span><span><i class="dot part"></i>parcial</span><span><i class="dot"></i>sem registro</span></div>';
+s+='<div class="kv"><div><b>'+mh+'</b><span>manhãs completas</span></div><div><b>'+nh+'</b><span>noites completas</span></div></div>';
+s+='<p class="mut small" style="margin:12px 0 0">'+pt+' dia(s) parcial(is) · '+nn+' dia(s) marcado(s) como “não deu”. Toque em um dia para abrir a rotina.</p></div>';
+s+='</div>';return s;
+}
+function vEvolucao(){
+var hj=hojeIso(),hjD=parseIso(hj),seg=segunda(hjD);
+var rows='',i;
+for(i=0;i<8;i++){
+var s0=addDays(seg,-7*i),e0=addDays(s0,6);
+var cs=contasSemana(s0);
+var lbl=s0.getDate()+' '+MESES[s0.getMonth()].slice(0,3)+(s0.getMonth()!==e0.getMonth()?' – '+e0.getDate()+' '+MESES[e0.getMonth()].slice(0,3):' – '+e0.getDate());
+rows+='<div class="evw"><div class="row"><b>'+(i===0?'Esta semana':lbl)+'</b><span class="grow"></span><span class="mut small">'+(cs.manha+cs.noite)+' de 14</span></div><div class="evbar"><i style="width:'+Math.round(cs.manha*100/7)+'%"></i></div><div class="evbar n"><i style="width:'+Math.round(cs.noite*100/7)+'%"></i></div></div>';
+}
+var stk=streak(),bstk=melhorStreak();
+var s='<div class="page"><div class="hero"><span class="eyebrow">Skin care · evolução</span><h1>Evolução semanal</h1></div>';
+s+='<div class="card"><div class="row"><b>🔥 Sequência atual</b><span class="grow"></span></div><div class="goalline"><b>'+stk+'</b><span>'+(stk===1?'dia seguido':'dias seguidos')+'</span></div><div class="mut small">Melhor sequência: '+bstk+' '+(bstk===1?'dia':'dias')+' · dia completo = manhã e noite</div></div>';
+s+='<div class="card"><div class="row"><b>Últimas 8 semanas</b><span class="grow"></span><span class="mut small">☀️ manhã · 🌙 noite</span></div>'+rows+'</div>';
+s+='</div>';return s;
 }
 function vAjustes(){
 var s='';
@@ -166,7 +245,7 @@ return s;
 }
 function tabsArea(){
 if(area==='leitura')return [['lresumo','📊','Resumo'],['livros','📚','Estante'],['sugestoes','✨','Sugestões']];
-return [['resumo','📊','Resumo'],['rotina','🧴','Rotina']];
+return [['resumo','📊','Resumo'],['rotina','🧴','Rotina'],['historico','🗓','Histórico'],['evolucao','📈','Evolução']];
 }
 function vTabs(){
 var it=tabsArea(),s='';
@@ -188,7 +267,8 @@ for(var i=0;i<it.length;i++)if(it[i][0]===tab)ok=true;if(tab==='ajustes')ok=true
 if(!ok)tab=it[0][0];
 t.innerHTML=vTabs();
 if(document.body)document.body.setAttribute('data-page',area==='leitura'?'leitura':'skin');
-v.innerHTML=(tab==='resumo'?vResumo():(tab==='ajustes'?vAjustes():(tab==='lresumo'&&window.LIVROS?window.LIVROS.viewResumo():(tab==='livros'&&window.LIVROS?window.LIVROS.view():(tab==='sugestoes'&&window.SUG?window.SUG.view():vRotina())))));
+var hv='';if(tab==='resumo')hv=vResumo();else if(tab==='ajustes')hv=vAjustes();else if(tab==='historico')hv=vHistorico();else if(tab==='evolucao')hv=vEvolucao();else if(tab==='lresumo'&&window.LIVROS)hv=window.LIVROS.viewResumo();else if(tab==='livros'&&window.LIVROS)hv=window.LIVROS.view();else if(tab==='sugestoes'&&window.SUG)hv=window.SUG.view();else hv=vRotina();
+v.innerHTML=hv;
 if(reset){try{window.scrollTo(0,0)}catch(e){}}
 }
 function baixarBk(){
@@ -208,13 +288,17 @@ S=d;if(!S.log)S.log={};if(!S.leitura)S.leitura={ano:2027,meta:6,livros:[]};save(
 }catch(e){toast('Arquivo inválido')}
 }
 function onClick(e){
-var el=(e.target&&e.target.closest)?e.target.closest('[data-tab],[data-area],[data-dia],[data-aba],[data-tog],[data-godia],[data-bk],[data-bkin]'):null;
+var el=(e.target&&e.target.closest)?e.target.closest('[data-tab],[data-area],[data-dia],[data-aba],[data-tog],[data-godia],[data-bk],[data-bkin],[data-ndtog],[data-ndm],[data-ndrm],[data-hnav]'):null;
 if(!el)return;
-if(el.hasAttribute('data-tab')){tab=el.getAttribute('data-tab');render(true);return}
+if(el.hasAttribute('data-tab')){tab=el.getAttribute('data-tab');ndOpen=false;render(true);return}
 if(el.hasAttribute('data-area')){var na=el.getAttribute('data-area');if(na!==area){area=na;try{localStorage.setItem('equilibrium_area',area)}catch(e){};if(window.LIVROS&&window.LIVROS.reset)window.LIVROS.reset();tab=(area==='leitura'?'lresumo':'resumo');render(true)}return}
-if(el.hasAttribute('data-aba')){aba=el.getAttribute('data-aba');render(false);return}
+if(el.hasAttribute('data-aba')){aba=el.getAttribute('data-aba');ndOpen=false;render(false);return}
 if(el.hasAttribute('data-tog')){toggle(dia,aba,el.getAttribute('data-tog'));render(false);return}
-if(el.hasAttribute('data-godia')){var g=el.getAttribute('data-godia');if(g>hojeIso())return;dia=g;tab='rotina';render(true);return}
+if(el.hasAttribute('data-ndtog')){ndOpen=!ndOpen;render(false);return}
+if(el.hasAttribute('data-ndm')){setNd(dia,aba,el.getAttribute('data-ndm'));ndOpen=false;toast('Registrado: hoje não deu');render(false);return}
+if(el.hasAttribute('data-ndrm')){setNd(dia,aba,'');toast('Desmarcado');render(false);return}
+if(el.hasAttribute('data-hnav')){var dm=+el.getAttribute('data-hnav');if(el.disabled)return;var nd2=new Date(hAno,hMes-1+dm,1);if(iso(nd2)>hojeIso())return;hAno=nd2.getFullYear();hMes=nd2.getMonth()+1;render(false);return}
+if(el.hasAttribute('data-godia')){var g=el.getAttribute('data-godia');if(g>hojeIso())return;dia=g;ndOpen=false;tab='rotina';render(true);return}
 if(el.hasAttribute('data-dia')){if(el.disabled)return;var nk=iso(addDays(parseIso(dia),+el.getAttribute('data-dia')));if(nk>hojeIso())return;dia=nk;render(true);return}
 if(el.hasAttribute('data-bk')){baixarBk();return}
 if(el.hasAttribute('data-bkin')){var f=document.getElementById('bkFile');if(f){f.value='';f.click()}return}
