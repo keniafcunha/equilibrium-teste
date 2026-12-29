@@ -8,9 +8,10 @@ function cov(b,sz){var s='cover'+(sz?' '+sz:'')+(b&&b.capa?' img':'');var st=(b&
 function acha(id){var a=L().livros;for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
 function nid(){return Math.random().toString(36).slice(2,7)+Date.now().toString(36).slice(-3)}
 function ppd(b){var p=+b.paginas||0;return p>0?Math.ceil(p/60):0}
-function done(b){return (+b.paginas>0)&&((+b.lidas||0)>=(+b.paginas||0))}
-function prog(b){var p=+b.paginas||0;return p?Math.min(100,Math.round((+b.lidas||0)*100/p)):0}
+function done(b){return !!b.nr||((+b.paginas>0)&&((+b.lidas||0)>=(+b.paginas||0)))}
+function prog(b){var p=+b.paginas||0;if(b.nr&&!p)return 100;return p?Math.min(100,Math.round((+b.lidas||0)*100/p)):0}
 function flag(b){
+if(b.nr)return {c:'ok',t:'Já li ✓',d:'Não me recordo dos detalhes'};
 if(done(b))return {c:'ok',t:'Concluído ✓',d:'Leitura terminada'};
 var pp=ppd(b);if(!pp)return {c:'none',t:'Sem páginas',d:'Informe o total de páginas'};
 if(!b.inicio)return {c:'none',t:'Sem início',d:'Defina a data de início'};
@@ -41,17 +42,18 @@ for(i=0;i<ativos.length;i++)if(flag(ativos[i]).c==='late')atras++;
 s+='<div class="row" style="margin:22px 4px 10px"><b>Minha estante</b><span class="grow"></span>'+(l.livros.length?'<span class="flag '+(atras?'late':'ok')+'">'+(atras?'Leitura atrasada':'Leitura em dia ✓')+'</span>':'')+'</div>';
 if(!l.livros.length)s+='<div class="card mut small">Sua estante está vazia. Adicione o primeiro livro com páginas e sua avaliação.</div>';
 for(i=0;i<l.livros.length;i++){var k=l.livros[i],f=flag(k),pp=ppd(k);
-s+='<button class="bk" data-livro="'+k.id+'">'+cov(k,'')+'<span class="bki"><b>'+esc(k.titulo)+'</b><span class="mut small">'+esc(k.autor||'sem autor')+'</span><span class="bar"><i style="width:'+prog(k)+'%"></i></span><span class="mut small">'+(+k.lidas||0)+' de '+(+k.paginas||'?')+' pág.'+(pp&&!done(k)?' · '+pp+' pág./dia':'')+'</span><span class="flag '+f.c+'">'+f.t+'</span></span></button>';}
+s+='<button class="bk" data-livro="'+k.id+'">'+cov(k,'')+'<span class="bki"><b>'+esc(k.titulo)+'</b><span class="mut small">'+esc(k.autor||'sem autor')+'</span><span class="bar"><i style="width:'+prog(k)+'%"></i></span><span class="mut small">'+(k.nr?'já li · sem detalhes':(+k.lidas||0)+' de '+(+k.paginas||'?')+' pág.'+(pp&&!done(k)?' · '+pp+' pág./dia':''))+'</span><span class="flag '+f.c+'">'+f.t+'</span></span></button>';}
 s+=bFila();
 s+='<button class="lnk wide" data-novolivro>＋ Adicionar livro</button></div>';return s;
 }
 function campos(b){
 var s='';
 s+='<label class="field"><span>Título</span><input class="inp" id="lvTitulo" value="'+esc(b.titulo)+'"></label>';
+s+='<label class="field" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" id="lvNR" data-eqnr style="width:20px;height:20px"'+(b.nr?' checked':'')+'><span style="flex:1">🤔 Não me recordo<br><span class="mut small">Livro que já li antes: não precisa de páginas nem datas</span></span></label>';
 s+='<label class="field"><span>Autor</span><input class="inp" id="lvAutor" value="'+esc(b.autor)+'"></label>';
 s+='<div class="field"><span>Capa do livro</span><div class="row">'+cov(b,'')+'<div class="grow"><input class="inp" id="lvCapaFile" type="file" accept="image/*"><button type="button" class="lnk" data-eqcovrm style="margin-top:6px">Remover capa</button><div class="mut small" style="margin-top:4px">A imagem é ajustada e guardada no próprio app.</div></div></div><input type="hidden" id="lvCapa" value="'+esc(b.capa||'')+'"></div>';
-s+='<div class="two"><label class="field"><span>Total de páginas</span><input class="inp" id="lvPaginas" type="number" inputmode="numeric" value="'+esc(b.paginas)+'"></label><label class="field"><span>Páginas lidas</span><input class="inp" id="lvLidas" type="number" inputmode="numeric" value="'+esc(b.lidas)+'"></label></div>';
-s+='<div class="two"><label class="field"><span>Início</span><input class="inp" id="lvInicio" type="date" value="'+esc(b.inicio)+'"></label><label class="field"><span>Fim</span><input class="inp" id="lvFim" type="date" value="'+esc(b.fim)+'"></label></div>';
+s+='<div class="two nrpart"'+(b.nr?' style="display:none"':'')+'><label class="field"><span>Total de páginas</span><input class="inp" id="lvPaginas" type="number" inputmode="numeric" value="'+esc(b.paginas)+'"></label><label class="field"><span>Páginas lidas</span><input class="inp" id="lvLidas" type="number" inputmode="numeric" value="'+esc(b.lidas)+'"></label></div>';
+s+='<div class="two nrpart"'+(b.nr?' style="display:none"':'')+'><label class="field"><span>Início</span><input class="inp" id="lvInicio" type="date" value="'+esc(b.inicio)+'"></label><label class="field"><span>Fim</span><input class="inp" id="lvFim" type="date" value="'+esc(b.fim)+'"></label></div>';
 s+='<div class="field"><span>Estrelas</span><div class="starrow"><input type="hidden" id="lvNota" value="'+(+b.nota||0)+'">'+estrelas(+b.nota||0)+'</div></div>';
 s+='<label class="field"><span>O que você escreveu sobre o livro</span><textarea class="inp" id="lvNotas">'+esc(b.notas)+'</textarea></label>';
 s+='<div class="btns"><button class="btn" data-eqsav>Salvar</button><button class="btn line" data-voltar>Voltar</button></div>';
@@ -62,7 +64,7 @@ var b=acha(id);if(!b){modo='lista';return vLista();}
 var f=flag(b),pp=ppd(b),tot=+b.paginas||0,li=+b.lidas||0;
 var s='<div class="page"><button class="back" data-voltar>‹ Estante</button><div class="hero"><span class="eyebrow">Leitura · livro</span></div>';
 s+='<div class="card"><div class="row">'+cov(b,'big')+'<div class="grow"><b style="font-size:17px">'+esc(b.titulo)+'</b><div class="mut small">'+esc(b.autor||'sem autor')+'</div>'+(b.nota?'<div class="starrow"><span class="mini-st">'+b.nota+' ★</span></div>':'')+'</div></div>';
-s+='<div class="bar" style="margin-top:12px"><i style="width:'+prog(b)+'%"></i></div><div class="mut small" style="margin-top:6px">'+li+' de '+(tot||'?')+' páginas · '+prog(b)+'%</div>';
+s+='<div class="bar" style="margin-top:12px"><i style="width:'+prog(b)+'%"></i></div><div class="mut small" style="margin-top:6px">'+(b.nr?'Já li antes · não me recordo dos detalhes':li+' de '+(tot||'?')+' páginas · '+prog(b)+'%')+'</div>';
 s+='<div class="row" style="margin-top:10px"><span class="flag '+f.c+'">'+f.t+'</span><span class="grow"></span><span class="mut small" style="text-align:right">'+f.d+'</span></div>';
 if(pp&&!done(b))s+='<div class="kv"><div><b>'+pp+'</b><span>páginas/dia</span></div><div><b>'+Math.max(0,tot-li)+'</b><span>páginas restantes</span></div><div><b>60</b><span>dias de meta</span></div></div><p class="mut small" style="margin:10px 0 0">Meta diária calculada para terminar o livro em até 60 dias.</p>';
 s+='</div><div class="card">'+campos(b)+'</div><div class="card">'+bTrechos(b)+'</div></div>';return s;
@@ -105,7 +107,7 @@ function aplicar(b){
 b.titulo=val('lvTitulo').trim()||'Sem título';b.autor=val('lvAutor').trim();
 b.paginas=+val('lvPaginas')||0;b.lidas=+val('lvLidas')||0;b.inicio=val('lvInicio');b.fim=val('lvFim');
 b.nota=+val('lvNota')||0;b.notas=val('lvNotas');b.capa=val('lvCapa')||'';
-if(b.paginas&&b.lidas>b.paginas)b.lidas=b.paginas;return b}
+if(b.paginas&&b.lidas>b.paginas)b.lidas=b.paginas;var nrEl=document.getElementById('lvNR');b.nr=nrEl?!!nrEl.checked:!!b.nr;return b}
 function salvar(){
 var b=modo==='livro'?acha(verId):null;
 if(!b){b={id:nid()};L().livros.unshift(b);}
@@ -113,13 +115,14 @@ aplicar(b);
 G().save();modo='lista';verId=null;G().render(true);G().toast('Livro salvo');
 }
 function click(e){
-var t=e.target&&e.target.closest?e.target.closest('[data-livro],[data-novolivro],[data-voltar],[data-eqsav],[data-eqn],[data-eqmeta],[data-eqcovrm],[data-eqd],[data-eqtrs],[data-eqtrm],[data-eqfadd],[data-eqfgo],[data-eqfrm],[data-eqcadd],[data-eqcrm],[data-eqced]'):null;
+var t=e.target&&e.target.closest?e.target.closest('[data-livro],[data-novolivro],[data-voltar],[data-eqsav],[data-eqn],[data-eqmeta],[data-eqcovrm],[data-eqnr],[data-eqd],[data-eqtrs],[data-eqtrm],[data-eqfadd],[data-eqfgo],[data-eqfrm],[data-eqcadd],[data-eqcrm],[data-eqced]'):null;
 if(!t||!window.EQ)return;
 if(t.hasAttribute('data-eqn')){var v=+t.getAttribute('data-eqn'),h=document.getElementById('lvNota');if(h)h.value=v;var bs=t.parentNode.querySelectorAll('.stbtn');for(var i=0;i<bs.length;i++)bs[i].className='stbtn'+(i<v?' on':'');return;}
 if(t.hasAttribute('data-livro')){verId=t.getAttribute('data-livro');modo='livro';G().render(true);return;}
 if(t.hasAttribute('data-novolivro')){modo='novo';verId=null;G().render(true);return;}
 if(t.hasAttribute('data-voltar')){modo='lista';verId=null;G().render(true);return;}
 if(t.hasAttribute('data-eqcovrm')){var hc=document.getElementById('lvCapa');if(hc)hc.value='';var pv=document.getElementById('lvCovPrev');if(pv){pv.style.backgroundImage='';pv.className='cover';var tf=document.getElementById('lvTitulo');pv.textContent=(tf&&tf.value?tf.value:'?').slice(0,1).toUpperCase()}return;}
+if(t.hasAttribute('data-eqnr')){var onr=t.checked,nrs=document.querySelectorAll('.nrpart');for(var zn=0;zn<nrs.length;zn++)nrs[zn].style.display=onr?'none':'';return;}
 if(t.hasAttribute('data-eqsav')){salvar();return;}
 if(t.hasAttribute('data-eqd')){var p=prompt('Quantas páginas você leu hoje?','10');p=+p||0;if(p>0){L().registros.push({d:hj(),p:p});G().save();G().render(false);G().toast('Registrado: '+p+' pág. hoje')}return;}
 if(t.hasAttribute('data-eqtrs')){var b2=acha(verId);if(!b2)return;aplicar(b2);var tx=val('lvTrecho').trim();if(!tx){G().toast('Escreva o trecho');return}if(!Array.isArray(b2.trechos))b2.trechos=[];b2.trechos.unshift({t:tx,cap:val('lvTrechoCap').trim(),p:val('lvTrechoP').trim(),d:Date.now()});G().save();G().render(false);G().toast('Trecho salvo');return;}
