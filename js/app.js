@@ -281,7 +281,7 @@ function vAjustes(){
 var s='';
 s+='<div class="page">';
 s+='<div class="hero"><span class="eyebrow">Equilibrium</span><h1>Ajustes</h1></div>';
-s+='<div class="card"><b>Backup</b><p class="mut small" style="margin:6px 0 12px">Seus registros ficam salvos só neste celular. Baixe uma cópia para guardar ou restaurar em outro aparelho.</p><div class="btns"><button class="btn" data-bk>Baixar backup</button><button class="btn line" data-bkin>Restaurar</button></div><input id="bkFile" type="file" accept=".json,application/json,text/plain" style="display:none"></div>';
+s+='<div class="card"><b>Backup</b><p class="mut small" style="margin:6px 0 12px">Seus registros ficam salvos só neste celular. Baixe uma cópia para guardar ou restaurar em outro aparelho.</p><div class="btns"><button class="btn" data-bk>Baixar backup</button><button class="btn line" data-bkin>Restaurar</button></div><input id="bkFile" type="file" accept="*/*" style="display:none"></div>';
 s+='<div class="card"><b>Sobre</b><p class="mut small" style="margin:6px 0 0">Equilibrium · skin care e leitura · versão '+VER+'</p></div>';
 s+='</div>';
 return s;
@@ -316,16 +316,19 @@ if(reset){try{window.scrollTo(0,0)}catch(e){}}
 }
 function baixarBk(){
 var txt=JSON.stringify({app:'Equilibrium',tipo:'skin',versao:VER,em:new Date().toISOString(),dados:S},null,1);
-var b=new Blob([txt],{type:'application/json'});
+var b=new Blob([txt],{type:'text/plain;charset=utf-8'});
 var u=URL.createObjectURL(b);
-var a=document.createElement('a');a.href=u;a.download='equilibrium-skin-'+hojeIso()+'.json';
+var a=document.createElement('a');a.href=u;a.download='equilibrium-backup-'+hojeIso()+'.txt';
 document.body.appendChild(a);a.click();
 setTimeout(function(){try{URL.revokeObjectURL(u);a.parentNode.removeChild(a)}catch(e){}},1500);
 toast('Backup baixado');
 }
 function restaurar(txt){
 try{
-var o=JSON.parse(txt);var d=(o&&o.dados)?o.dados:o;if(window.LIVROS&&window.LIVROS.fromLegacy&&window.LIVROS.fromLegacy(d))return;
+txt=String(txt||'').replace(/^\uFEFF/,'').trim();
+var o=null;
+try{o=JSON.parse(txt)}catch(e0){var ia=txt.indexOf('{'),ib=txt.lastIndexOf('}');if(ia>=0&&ib>ia)o=JSON.parse(txt.slice(ia,ib+1));else throw e0}
+var d=(o&&o.dados)?o.dados:o;if(window.LIVROS&&window.LIVROS.fromLegacy&&window.LIVROS.fromLegacy(d))return;
 if(!d||!d.log||typeof d.log!=='object')throw new Error('invalido');
 S=d;if(!S.log)S.log={};if(!S.leitura)S.leitura={ano:2027,meta:6,livros:[]};save();render(true);toast('Backup restaurado');
 }catch(e){toast('Arquivo inválido')}
