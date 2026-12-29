@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Equilibrium</title>
+<meta name="theme-color" content="#faf6f1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Equilibrium">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest2.json">
+<link rel="apple-touch-icon" href="https://wsrv.nl/?url=https://raw.githubusercontent.com/keniafcunha/equilibrium-teste/main/icon.svg&w=180&h=180&output=png">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="css/base.css?v=11">
+</head>
+<body data-page="skin">
+<header class="top" id="top"></header>
+<main id="view"></main>
+<nav class="tabs" id="tabs"></nav>
+<div class="toast" id="toast"></div>
+<script src="js/livros.js?v=11"></script>
+<script src="js/app.js?v=11"></script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){})})}
+</script>
+</body>
+</html>
