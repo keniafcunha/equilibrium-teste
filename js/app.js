@@ -58,7 +58,21 @@ clearTimeout(toast._t);toast._t=setTimeout(function(){t.className='toast'},2200)
 function marcados(day,aba){var l=S.log[day];return (l&&l[aba])?l[aba]:null}
 function marcado(day,aba,id){var m=marcados(day,aba);return !!(m&&m[id])}
 function nFeitos(day,aba){var m=marcados(day,aba);if(!m)return 0;var a=ROTINA[aba],c=0;for(var i=0;i<a.length;i++){if(m[a[i].id])c++}return c}
-function completo(day,aba){return nFeitos(day,aba)>=ROTINA[aba].length}
+function skipsOf(day,aba){var l=S.log[day];return (l&&l.sk&&l.sk[aba])?l.sk[aba]:null}
+function pulado(day,aba,id){var m=skipsOf(day,aba);return !!(m&&m[id])}
+function nPulados(day,aba){var m=skipsOf(day,aba);if(!m)return 0;var c=0;for(var k in m)c++;return c}
+function toggleSkip(day,aba,id){
+var l=S.log[day];if(!l){l={};S.log[day]=l}
+if(!l.sk)l.sk={};
+if(!l.sk[aba])l.sk[aba]={};
+if(l.sk[aba][id]){delete l.sk[aba][id]}
+else{l.sk[aba][id]=1;if(l[aba]&&l[aba][id]){delete l[aba][id];var va=true;for(var q in l[aba]){va=false;break}if(va)delete l[aba]}}
+var v1=true;for(var k1 in l.sk[aba]){v1=false;break}if(v1)delete l.sk[aba];
+var v2=true;for(var k2 in l.sk){v2=false;break}if(v2)delete l.sk;
+var v3=true;for(var k3 in l){v3=false;break}if(v3)delete S.log[day];
+save();
+}
+function completo(day,aba){return nFeitos(day,aba)+nPulados(day,aba)>=ROTINA[aba].length}
 var MOT=['Sem tempo','Cansaço','Esquecimento','Pele sensível'];
 var ndOpen=false,hAno=0,hMes=0;
 function nd(day,aba){var l=S.log[day];return (l&&l.nd&&l.nd[aba])?l.nd[aba]:''}
@@ -94,7 +108,7 @@ return s;
 function toggle(day,aba,id){
 var l=S.log[day];if(!l){l={};S.log[day]=l}
 if(!l[aba])l[aba]={};
-if(l[aba][id]){delete l[aba][id]}else{l[aba][id]=1}
+if(l[aba][id]){delete l[aba][id]}else{l[aba][id]=1;if(l.sk&&l.sk[aba]){delete l.sk[aba][id];var s1=true;for(var s1k in l.sk[aba]){s1=false;break}if(s1)delete l.sk[aba];var s2=true;for(var s2k in l.sk){s2=false;break}if(s2)delete l.sk}}
 var vazioAba=true;for(var k in l[aba]){vazioAba=false;break}
 if(vazioAba)delete l[aba];
 var vazio=true;for(var k2 in l){vazio=false;break}
@@ -112,7 +126,7 @@ var ult=new Date(y,m+1,0).getDate();var hj=hojeIso();
 var man=0,noi=0,pman=0,pnoi=0;
 for(var i=1;i<=ult;i++){
 var k=iso(new Date(y,m,i));if(k>hj)break;
-var cm=nFeitos(k,'manha'),cn=nFeitos(k,'noite');
+var cm=nFeitos(k,'manha')+nPulados(k,'manha'),cn=nFeitos(k,'noite')+nPulados(k,'noite');
 if(cm>=ROTINA.manha.length){man++}else if(cm>0){pman++}
 if(cn>=ROTINA.noite.length){noi++}else if(cn>0){pnoi++}
 }
@@ -130,7 +144,7 @@ function weekStrip(sel){
 var hj=hojeIso();var seg=segunda(parseIso(sel));var cells='';
 for(var i=0;i<7;i++){
 var dt=addDays(seg,i),k=iso(dt);
-var dm=nFeitos(k,'manha'),dn=nFeitos(k,'noite');
+var dm=nFeitos(k,'manha')+nPulados(k,'manha'),dn=nFeitos(k,'noite')+nPulados(k,'noite');
 cells+='<button class="wcell'+(k===sel?' sel':'')+(k>hj?' fut':'')+'" data-godia="'+k+'"><span class="wdl">'+WD[dt.getDay()]+'</span><span class="wdd">'+dt.getDate()+'</span><span class="'+dotCls(dm,ROTINA.manha.length)+'"></span><span class="'+dotCls(dn,ROTINA.noite.length)+'"></span></button>';
 }
 return '<div class="card wkcard"><div class="row"><b>Semana</b><span class="grow"></span><span class="mut small">seg a dom</span></div><div class="wk">'+cells+'</div><div class="legend"><span><i class="dot full"></i>completo</span><span><i class="dot part"></i>parcial</span><span><i class="dot"></i>sem registro</span></div></div>';
@@ -138,7 +152,7 @@ return '<div class="card wkcard"><div class="row"><b>Semana</b><span class="grow
 function vRotina(){
 var k=dia,d=parseIso(k),hora=new Date().getHours();
 var hj=hojeIso(),ont=iso(addDays(parseIso(hj),-1));
-var arr=ROTINA[aba],f=nFeitos(k,aba),tot=arr.length,pct=Math.round(f*100/tot);
+var arr=ROTINA[aba],f=nFeitos(k,aba),tot=arr.length,skn=nPulados(k,aba),pr=f+skn,pct=Math.round(pr*100/tot);
 var s='';
 s+='<div class="page">';
 s+='<div class="hero"><span class="eyebrow">Skin care · rotina</span><h1>Rotina da pele</h1></div>';
@@ -146,12 +160,12 @@ s+='<div class="card datenav"><button class="navb" data-dia="-1" aria-label="Dia
 if(k===hj&&hora<5){s+='<button class="hint" data-godia="'+ont+'">🌙 É madrugada. Se você acabou de fazer a rotina de antes de dormir, registre em <b>ontem</b>.</button>'}
 else if(k===ont&&hora<5){s+='<button class="hint" data-godia="'+hj+'">Você está registrando em <b>ontem</b> (madrugada). Toque para usar hoje.</button>'}
 s+='<div class="seg"><button data-aba="manha" class="'+(aba==='manha'?'on':'')+'">☀️ Manhã</button><button data-aba="noite" class="'+(aba==='noite'?'on':'')+'">🌙 Noite</button></div>';
-s+='<div class="card prog"><div class="row"><b>'+f+' de '+tot+' passos</b><span class="grow"></span><span class="mut small">'+pct+'%</span></div><div class="bar"><i style="width:'+pct+'%"></i></div>'+(f>=tot?'<div class="donenote">Rotina da '+(aba==='manha'?'manhã':'noite')+' completa ✓</div>':'')+'</div>';
+s+='<div class="card prog"><div class="row"><b>'+pr+' de '+tot+' passos</b>'+(skn?'<span class="mut small">('+skn+' não feito'+(skn===1?'':'s')+')</span>':'')+'<span class="grow"></span><span class="mut small">'+pct+'%</span></div><div class="bar"><i style="width:'+pct+'%"></i></div>'+(pr>=tot?'<div class="donenote">Rotina da '+(aba==='manha'?'manhã':'noite')+' completa ✓'+(skn?' ('+skn+(skn===1?' passo não feito':' passos não feitos')+')':'')+'</div>':'')+'</div>';
 s+=blocoNaoDeu(k,aba);
 s+='<div class="steps">';
 for(var i=0;i<arr.length;i++){
-var p=arr[i],on=marcado(k,aba,p.id);
-s+='<button class="step'+(on?' done':'')+'" data-tog="'+p.id+'"><span class="chk">'+(on?'✓':'')+'</span><span class="stx"><b>'+esc(p.n)+'</b><span class="sd">'+esc(p.d)+'</span></span></button>';
+var p=arr[i],on=marcado(k,aba,p.id),sk=pulado(k,aba,p.id);
+s+='<div class="step'+(on?' done':'')+(sk?' skip':'')+'"><button class="stepmain" data-tog="'+p.id+'"><span class="chk">'+(on?'✓':(sk?'–':''))+'</span><span class="stx"><b>'+esc(p.n)+'</b><span class="sd">'+esc(p.d)+'</span></span></button><button class="stepskip" data-skip="'+p.id+'">'+(sk?'não feito ✓':'não feito')+'</button></div>';
 }
 s+='</div>';
 s+=weekStrip(k);
@@ -167,7 +181,7 @@ var tm=ROTINA.manha.length,tn=ROTINA.noite.length;
 var rows='';
 for(var i=0;i<7;i++){
 var dt=addDays(seg,i),k=iso(dt);
-var cm=nFeitos(k,'manha'),cn=nFeitos(k,'noite'),fut=k>hj;
+var cm=nFeitos(k,'manha')+nPulados(k,'manha'),cn=nFeitos(k,'noite')+nPulados(k,'noite'),fut=k>hj;
 var lm=fut?'—':(cm>=tm?'completa':(cm>0?cm+'/'+tm:'—'));
 var ln=fut?'—':(cn>=tn?'completa':(cn>0?cn+'/'+tn:'—'));
 rows+='<button class="drow'+(k===hj?' hj':'')+(fut?' fut':'')+'" data-godia="'+k+'"><span class="dname">'+WD[dt.getDay()]+' <b>'+dt.getDate()+'</b></span><span class="dbadge'+(cm>=tm?' on':'')+'">☀️ '+lm+'</span><span class="dbadge n'+(cn>=tn?' on':'')+'">🌙 '+ln+'</span></button>';
@@ -288,12 +302,13 @@ S=d;if(!S.log)S.log={};if(!S.leitura)S.leitura={ano:2027,meta:6,livros:[]};save(
 }catch(e){toast('Arquivo inválido')}
 }
 function onClick(e){
-var el=(e.target&&e.target.closest)?e.target.closest('[data-tab],[data-area],[data-dia],[data-aba],[data-tog],[data-godia],[data-bk],[data-bkin],[data-ndtog],[data-ndm],[data-ndrm],[data-hnav]'):null;
+var el=(e.target&&e.target.closest)?e.target.closest('[data-tab],[data-area],[data-dia],[data-aba],[data-tog],[data-godia],[data-bk],[data-bkin],[data-ndtog],[data-ndm],[data-ndrm],[data-hnav],[data-skip]'):null;
 if(!el)return;
 if(el.hasAttribute('data-tab')){tab=el.getAttribute('data-tab');ndOpen=false;render(true);return}
 if(el.hasAttribute('data-area')){var na=el.getAttribute('data-area');if(na!==area){area=na;try{localStorage.setItem('equilibrium_area',area)}catch(e){};if(window.LIVROS&&window.LIVROS.reset)window.LIVROS.reset();tab=(area==='leitura'?'lresumo':'resumo');render(true)}return}
 if(el.hasAttribute('data-aba')){aba=el.getAttribute('data-aba');ndOpen=false;render(false);return}
 if(el.hasAttribute('data-tog')){toggle(dia,aba,el.getAttribute('data-tog'));render(false);return}
+if(el.hasAttribute('data-skip')){toggleSkip(dia,aba,el.getAttribute('data-skip'));render(false);return}
 if(el.hasAttribute('data-ndtog')){ndOpen=!ndOpen;render(false);return}
 if(el.hasAttribute('data-ndm')){setNd(dia,aba,el.getAttribute('data-ndm'));ndOpen=false;toast('Registrado: hoje não deu');render(false);return}
 if(el.hasAttribute('data-ndrm')){setNd(dia,aba,'');toast('Desmarcado');render(false);return}
