@@ -277,11 +277,16 @@ else{grid='<div class="fotogrid">';for(gi=0;gi<ks.length;gi++){kk=ks[gi];dk=pars
 s+='<div class="card"><div class="row"><b>Fotos por sábado</b><span class="grow"></span><span class="mut small">'+ks.length+'</span></div>'+grid+'</div>';
 s+='</div>';return s;
 }
+function fmtQuando(iso){
+var d=new Date(iso);if(!d||isNaN(d.getTime()))return '';
+function p(n){return n<10?'0'+n:''+n}
+return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' às '+p(d.getHours())+':'+p(d.getMinutes());
+}
 function vAjustes(){
 var s='';
 s+='<div class="page">';
 s+='<div class="hero"><span class="eyebrow">Equilibrium</span><h1>Ajustes</h1></div>';
-s+='<div class="card"><b>Backup</b><p class="mut small" style="margin:6px 0 12px">Seus registros ficam salvos só neste celular. Baixe uma cópia para guardar ou restaurar em outro aparelho.</p><div class="btns"><button class="btn" data-bk>Baixar backup</button><button class="btn line" data-bkin>Restaurar</button></div><input id="bkFile" type="file" style="display:none"><details class="bkalt" style="margin-top:12px"><summary class="mut small">O arquivo não aparece para escolher? Cole o texto do backup</summary><textarea id="bkTxt" rows="3" placeholder="Abra o arquivo de backup, copie todo o texto e cole aqui"></textarea><button class="btn line" data-bkgo>Restaurar do texto</button></details></div>';
+s+='<div class="card"><b>Backup</b><p class="mut small" style="margin:6px 0 12px">Seus registros ficam salvos só neste celular. Baixe uma cópia para guardar ou restaurar em outro aparelho.</p><div class="btns"><button class="btn" data-bk>Baixar backup</button><button class="btn line" data-bkin>Restaurar</button></div><input id="bkFile" type="file" style="display:none"><details class="bkalt" style="margin-top:12px"><summary class="mut small">O arquivo não aparece para escolher? Cole o texto do backup</summary><textarea id="bkTxt" rows="3" placeholder="Abra o arquivo de backup, copie todo o texto e cole aqui"></textarea><button class="btn line" data-bkgo>Restaurar do texto</button></details><div class=\"mut small\" style=\"margin-top:10px\">'+(S.restaurado?'Última restauração: '+fmtQuando(S.restaurado):'Nenhuma restauração realizada ainda')+'</div></div>';
 s+='<div class="card"><b>Sobre</b><p class="mut small" style="margin:6px 0 0">Equilibrium · skin care e leitura · versão '+VER+'</p></div>';
 s+='</div>';
 return s;
@@ -330,7 +335,7 @@ var o=null;
 try{o=JSON.parse(txt)}catch(e0){var ia=txt.indexOf('{'),ib=txt.lastIndexOf('}');if(ia>=0&&ib>ia)o=JSON.parse(txt.slice(ia,ib+1));else throw e0}
 var d=(o&&o.dados)?o.dados:o;if(window.LIVROS&&window.LIVROS.fromLegacy&&window.LIVROS.fromLegacy(d))return;
 if(!d||!d.log||typeof d.log!=='object')throw new Error('invalido');
-S=d;if(!S.log)S.log={};if(!S.leitura)S.leitura={ano:2027,meta:6,livros:[]};save();render(true);toast('Backup restaurado');
+S=d;if(!S.log)S.log={};if(!S.leitura)S.leitura={ano:2027,meta:6,livros:[]};S.restaurado=new Date().toISOString();save();render(true);toast('Backup restaurado em '+fmtQuando(S.restaurado));
 }catch(e){toast('Arquivo inválido')}
 }
 function onClick(e){
