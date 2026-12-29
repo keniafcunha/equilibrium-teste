@@ -124,7 +124,7 @@ var nome=g[idx].t;g.splice(idx,1);push();if(window.EQ)window.EQ.toast('Removido:
 }
 function fromShelf(){
 var l=leitura(),liv=l.livros||[],n=0;
-for(var i=0;i<liv.length;i++){var b=liv[i];if((Number(b.estrelas)||0)>=4){if(addGostei(b.titulo||b.titulo||'',b.autor||''))n++}}
+for(var i=0;i<liv.length;i++){var b=liv[i];if((Number(b.estrelas)||0)>=4){if(addGostei(b.titulo||'',b.autor||''))n++}}
 if(n){push();if(window.EQ)window.EQ.toast(n+' livro(s) adicionado(s)')}else{if(window.EQ)window.EQ.toast('Nenhum livro novo com 4★ ou mais')}
 }
 function renovar(){
