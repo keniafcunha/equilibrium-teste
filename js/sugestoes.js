@@ -13,12 +13,12 @@ var D=[
 {sec:'Para ler por gênero (fora das adaptações)',it:[
 {t:'De Sangue e Cinzas',a:'Jennifer L. Armentrout',k:'Romantasia',d:'',n:'4,2 no Goodreads, cerca de 900 mil avaliações.',c:14105538},
 {t:'Os Sete Maridos de Evelyn Hugo',a:'Taylor Jenkins Reid',k:'Romance · drama',d:'',n:'4,39 no Goodreads.',c:8354226},
-{t:'Nunca Minta',a:'Freida McFadden',k:'Suspense',d:'',n:'Ainda sem adaptação.',c:13198561}
+{t:'Nunca Minta',a:'Freida McFadden',k:'Suspense',d:'',n:'Suspense leve, sem terror. Ainda sem adaptação.',c:13198561}
 ]},
 {sec:'Hot (+18) — bem picante, com história',it:[
-{t:'Corte de Névoa e Fúria',a:'Sarah J. Maas',k:'Romantasia · vol. 2',d:'',n:'Continuação de Corte de Espinhos e Rosas: cenas bem explícitas e trama cheia de reviravoltas.',c:14315081},
-{t:'Perseguindo Adeline',a:'H. D. Carlton',k:'Dark romance +18',d:'',n:'Obsessão, suspense e cenas intensas. Tem gatilhos (perseguição e violência).',c:12992962},
-{t:'Twisted Love',a:'Ana Huang',k:'Romance hot',d:'',n:'Química forte e cenas quentes, com trama de vingança e o irmão do melhor amigo.',c:12940491}
+{t:'Corte de Espinhos e Rosas',a:'Sarah J. Maas',k:'Romantasia · vol. 1',d:'',n:'Comece por este (o vol. 2 é Corte de Névoa e Fúria). Esquenta ao longo da série.',c:15254465},
+{t:'Twisted Love',a:'Ana Huang',k:'Romance hot',d:'',n:'Química forte e cenas quentes, com trama de vingança e o irmão do melhor amigo.',c:12940491},
+{t:'Ugly Love',a:'Colleen Hoover',k:'Romance hot',d:'',n:'Da autora que você gosta: cenas quentes e uma história de dor e recomeço.',c:12856728}
 ]}
 ];
 var CSS='.sugh{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.6;margin:18px 4px 8px}'
@@ -37,7 +37,7 @@ return '<div class="card sugc"><img class="sugci" loading="lazy" src="'+OL+x.c+'
 function view(){
 var s='<style>'+CSS+'</style><div class="page">';
 s+='<div class="hero"><span class="eyebrow">Leitura · sugestões</span><h1>Sugestões de leitura</h1></div>';
-s+='<p class="mut small" style="margin:0 4px 4px">Montadas em 29/12/2026 a partir do seu gosto: Colleen Hoover e Rebecca Yarros. Só estreias novas, depois de abril de 2027.</p>';
+s+='<p class="mut small" style="margin:0 4px 4px">Montadas em 29/12/2026 a partir do seu gosto: Colleen Hoover e Rebecca Yarros. Só estreias novas, depois de abril de 2027. Sem terror.</p>';
 for(var g=0;g<D.length;g++){
 s+='<div class="sugh">'+esc(D[g].sec)+'</div>';
 for(var i=0;i<D[g].it.length;i++)s+=card(D[g].it[i]);
