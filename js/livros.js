@@ -23,16 +23,17 @@ return {c:'ok',t:'Em dia ✓',d:'Meta de '+pp+' pág./dia'+(sobra>=0?' · '+sobr
 function lidosAno(){var l=L(),a=String(l.ano);return l.livros.filter(function(b){return done(b)&&((b.fim&&String(b.fim).slice(0,4)===a)||(!b.fim&&b.inicio&&String(b.inicio).slice(0,4)===a))}).length}
 function estrelas(n){var s='';for(var i=1;i<=5;i++)s+='<button class="stbtn'+(i<=n?' on':'')+'" data-eqn="'+i+'">★</button>';return s}
 function projLinha(n,ano){var a=+ano,ag=new Date();if(ag.getFullYear()!==a)return '';var dias=Math.max(1,Math.floor((ag-new Date(a,0,1))/86400000)+1),restam=Math.max(0,Math.ceil((new Date(a+1,0,1)-ag)/86400000));if(!n)return '<p class="proj">Quando terminar o primeiro livro, mostro aqui a projeção até dezembro.</p>';return '<p class="proj">No ritmo atual: ~'+Math.round(n/dias*(dias+restam))+' livros até dezembro.</p>'}
+function normT(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
 function cardAnos(){
-var l=L(),a=String(l.ano),m=dias(),i,k,mm=[0,0,0,0,0,0,0,0,0,0,0,0],mx=0;
+var l=L(),a=String(+l.ano||2027),m=dias(),i,k,mm=[0,0,0,0,0,0,0,0,0,0,0,0],mx=0;
 for(k in m){if(k.slice(0,4)===a){var mo=+k.slice(5,7)-1;if(mo>=0&&mo<12){mm[mo]+=m[k];if(mm[mo]>mx)mx=mm[mo]}}}
-var bars='';for(i=0;i<12;i++){var h=mx?Math.round(mm[i]*100/mx):0;bars+='<div class="mcol"><i class="mbar" style="height:'+Math.max(h,mm[i]?6:2)+'%" title="'+mm[i]+' pág."></i><span class="mlb">'+MN[i].slice(0,1)+'</span></div>'}
+var bars='';for(i=0;i<12;i++){var h=mx?Math.round(mm[i]*100/mx):0;bars+='<div class="mcol"><i class="mbar" style="height:'+Math.max(h,mm[i]?6:2)+'%" title="'+mm[i]+' pág."></i><span class="mlb">'+MN[i].charAt(0).toUpperCase()+MN[i].slice(1,3)+'</span></div>'}
 var s='<h2 class="sec">📊 Páginas mês a mês</h2><div class="card"><div class="mut small">'+a+'</div><div class="mch">'+bars+'</div>';
 var lvY={},pgY={},ys={};
 l.livros.forEach(function(b){if(!done(b))return;var y=String(b.fim||b.inicio||'').slice(0,4);if(!y)return;lvY[y]=(lvY[y]||0)+1;ys[y]=1});
 for(k in m){var y2=k.slice(0,4);pgY[y2]=(pgY[y2]||0)+m[k];ys[y2]=1}
-var list=Object.keys(ys).sort().reverse();
-if(list.length){s+='<div class="mut small" style="margin:12px 0 6px">Livros e páginas por ano</div>';for(i=0;i<list.length;i++){var y=list[i];s+='<div class="yrow"><b>'+esc(y)+'</b><span>'+(lvY[y]||0)+(lvY[y]===1?' livro':' livros')+' · '+(pgY[y]||0)+' pág.</span></div>'}}
+var list=ys[a]?[a]:[];
+if(list.length){s+='<div class="mut small" style="margin:12px 0 6px">Livros e páginas em '+esc(a)+'</div>';for(i=0;i<list.length;i++){var y=list[i];s+='<div class="yrow"><b>'+esc(y)+'</b><span>'+(lvY[y]||0)+(lvY[y]===1?' livro':' livros')+' · '+(pgY[y]||0)+' pág.</span></div>'}}
 return s+'</div>'}
 function vResumoLeitura(){
 var l=L(),n=lidosAno(),m=+l.meta||6,pc=Math.min(100,Math.round(n*100/m)),pips='',i;
@@ -49,10 +50,10 @@ s+=cardStats()+cardAnos()+bCitas();return s+'</div>';}
 var CSSL='.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 2px 10px}'
 +'.chip{font-size:12.5px;font-weight:700;color:#0f766e;background:#ece5dc;border:0;border-radius:99px;padding:6px 12px}'
 +'.chip.on{background:#0f766e;color:#fff}'
-+'.mch{display:flex;align-items:flex-end;gap:5px;height:110px;margin-top:12px}'
++'.mch{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:12px}'
 +'.mcol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:5px}'
 +'.mbar{width:100%;background:linear-gradient(#14b8a6,#0f766e);border-radius:4px;min-height:3px}'
-+'.mlb{font-size:10px;opacity:.6}'
++'.mlb{font-size:9px;opacity:.65;font-weight:600}'
 +'.yrow{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #efe9e1}'
 +'.yrow:last-child{border-bottom:0}'
 +'.proj{font-size:12.5px;opacity:.7;margin:8px 0 0}';
@@ -149,8 +150,8 @@ if(t.hasAttribute('data-eqn')){var v=+t.getAttribute('data-eqn'),h=document.getE
 if(t.hasAttribute('data-livro')){verId=t.getAttribute('data-livro');modo='livro';G().render(true);return;}
 if(t.hasAttribute('data-novolivro')){modo='novo';verId=null;G().render(true);return;}
 if(t.hasAttribute('data-voltar')){modo='lista';verId=null;G().render(true);return;}
-if(t.hasAttribute('data-eqcovrm')){var hc=document.getElementById('lvCapa');if(hc)hc.value='';var pv=document.getElementById('lvCovPrev');if(pv){pv.style.backgroundImage='';pv.className='cover';var tf=document.getElementById('lvTitulo');pv.textContent=(tf&&tf.value?tf.value:'?').slice(0,1).toUpperCase()}return;}
-if(t.hasAttribute('data-eqfcov')){var ft0=val('lvTitulo').trim();if(!ft0){G().toast('Escreva o título primeiro');return}G().toast('Buscando a capa...');fetch('https://openlibrary.org/search.json?limit=1&fields=cover_i,title,author_name&title='+encodeURIComponent(ft0)).then(function(r){return r.json()}).then(function(d){var dc=(d.docs||[])[0];if(!dc||!dc.cover_i){G().toast('Não achei a capa');return}var url='https://covers.openlibrary.org/b/id/'+dc.cover_i+'-L.jpg';var hc=document.getElementById('lvCapa');if(hc)hc.value=url;var pv=document.querySelector('.page .cover');if(pv){pv.className='cover img';pv.style.backgroundImage='url("'+url+'")';pv.textContent=''}var ai=document.getElementById('lvAutor');if(ai&&!ai.value.trim()&&dc.author_name&&dc.author_name[0])ai.value=dc.author_name[0];G().toast('Capa encontrada')}).catch(function(){G().toast('Não deu para buscar a capa agora')});return;}
+if(t.hasAttribute('data-eqcovrm')){var hc=document.getElementById('lvCapa');if(hc)hc.value='';var pv=document.querySelector('.page .cover');if(pv){pv.style.backgroundImage='none';pv.className='cover';var tf=document.getElementById('lvTitulo');pv.textContent=(tf&&tf.value?tf.value:'?').slice(0,1).toUpperCase()}return;}
+if(t.hasAttribute('data-eqfcov')){var ft0=val('lvTitulo').trim();if(!ft0){G().toast('Escreva o título primeiro');return}var au0=val('lvAutor').trim(),nq0=normT(ft0);G().toast('Buscando a capa...');fetch('https://openlibrary.org/search.json?limit=8&fields=cover_i,title,author_name&title='+encodeURIComponent(ft0)+(au0?'&author='+encodeURIComponent(au0):'')).then(function(r){return r.json()}).then(function(d){var docs=d.docs||[],pick=null,loose=null,i2,dc,nt;for(i2=0;i2<docs.length;i2++){dc=docs[i2];if(!dc||!dc.cover_i||!dc.title)continue;nt=normT(dc.title);if(!(nt===nq0||nt.indexOf(nq0)===0||nq0.indexOf(nt)===0))continue;if(!au0||(dc.author_name||[]).join(' ').toLowerCase().indexOf(normT(au0).split(' ')[0])>=0){pick=dc;break}if(!loose)loose=dc}if(!pick)pick=loose;if(!pick){G().toast('Não achei uma capa com esse título');return}var url='https://covers.openlibrary.org/b/id/'+pick.cover_i+'-L.jpg';var hc=document.getElementById('lvCapa');if(hc)hc.value=url;var pv=document.querySelector('.page .cover');if(pv){pv.className='cover img';pv.style.backgroundImage='url("'+url+'")';pv.textContent=''}var ai=document.getElementById('lvAutor');if(ai&&!ai.value.trim()&&pick.author_name&&pick.author_name[0])ai.value=pick.author_name[0];G().toast('Capa encontrada')}).catch(function(){G().toast('Não deu para buscar a capa agora')});return;}
 if(t.hasAttribute('data-eqlf')){FIL=t.getAttribute('data-eqlf')||'todos';G().render(false);return;}
 if(t.hasAttribute('data-eqnf')){NFIL=+t.getAttribute('data-eqnf')||0;G().render(false);return;}
 if(t.hasAttribute('data-eqnr')){var onr=t.checked,nrs=document.querySelectorAll('.nrpart');for(var zn=0;zn<nrs.length;zn++)nrs[zn].style.display=onr?'none':'';return;}
