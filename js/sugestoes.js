@@ -73,24 +73,29 @@ s+='<div class="sugrow"><button class="sugadd" data-suggadd>＋ Adicionar livro<
 s+='</div>';
 return s;
 }
+function estante(){try{return leitura().livros||[]}catch(e){return []}}
+function naEstante(t){var l=estante(),m=String(t||'').toLowerCase();for(var i=0;i<l.length;i++)if(String(l[i].titulo||'').toLowerCase()===m)return true;return false}
+function notaAutor(a){var l=estante(),m=String(a||'').toLowerCase(),best=null;if(!m)return null;for(var i=0;i<l.length;i++){var b=l[i];if(String(b.autor||'').toLowerCase()===m){var n=Number(b.nota)||0;if(n>0&&(best===null||n>best))best=n}}return best}
+function peso(x){var n=notaAutor(x.a);if(n===null)return 1;return n>=4?2:(n<=2?0:1)}
+function ordens(lista){var o=[],i;for(i=0;i<lista.length;i++)if(!naEstante(lista[i].t))o.push(lista[i]);var ix=o.map(function(x,i){return i});ix.sort(function(a,b){return (peso(o[b])-peso(o[a]))||(a-b)});return ix.map(function(i){return o[i]})}
 function view(){
 FLAT=[];
 var hj=hojeIso();
 var s='<style>'+CSS+'</style><div class="page">';
 s+='<div class="hero"><span class="eyebrow">Leitura · sugestões</span><h1>Sugestões de leitura</h1></div>';
 s+='<div class="sugtop"><button class="sugadd" data-sugren>🔄 Renovar sugestões</button><span class="sugem">'+(sug().em?'Atualizada em '+br(sug().em):'')+'</span></div>';
-s+=blocoGosto();
+s+='<p class="sugem" style="margin:0 2px 8px">As sugestões já olham a sua Estante e as notas: livro que você já tem não aparece, e autor que você deu 4★ ou mais vem primeiro.</p>';
 for(var g=0;g<D.length;g++){
 var G=D[g];
 if(G.sec.indexOf('Adaptações')===0){
 var fut=[];
-for(var j=0;j<G.it.length;j++){var it=G.it[j];if(!it.di||it.di>=hj)fut.push(it)}
+for(var j=0;j<G.it.length;j++){var it=G.it[j];if((!it.di||it.di>=hj)&&!naEstante(it.t))fut.push(it)}
 fut.sort(function(a,b){return String(a.di).localeCompare(String(b.di))});
 if(fut.length){s+='<div class="sugh">'+esc(G.sec)+'</div>';for(var k=0;k<fut.length;k++)s+=card(fut[k]);}
 continue;
 }
-s+='<div class="sugh">'+esc(G.sec)+'</div>';
-for(var i=0;i<G.it.length;i++)s+=card(G.it[i]);
+var lis=ordens(G.it);if(lis.length){s+='<div class="sugh">'+esc(G.sec)+'</div>';
+for(var i=0;i<lis.length;i++)s+=card(lis[i]);}
 }
 s+='</div>';
 return s;
