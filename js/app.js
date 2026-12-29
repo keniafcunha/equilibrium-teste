@@ -233,6 +233,24 @@ s+='<div class="kv"><div><b>'+mh+'</b><span>manhãs completas</span></div><div><
 s+='<p class="mut small" style="margin:12px 0 0">'+pt+' dia(s) parcial(is) · '+nn+' dia(s) marcado(s) como “não deu”. Toque em um dia para abrir a rotina.</p></div>';
 s+='</div>';return s;
 }
+function fotos(){if(!S.fotos||typeof S.fotos!=='object')S.fotos={};return S.fotos}
+function comprimirFoto(file,cb){
+var rd=new FileReader();
+rd.onload=function(){
+var img=new Image();
+img.onload=function(){
+var mx=420,w=img.width,h=img.height;
+if(w>h&&w>mx){h=Math.round(h*mx/w);w=mx}else if(h>=w&&h>mx){w=Math.round(w*mx/h);h=mx}
+var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+cv.getContext('2d').drawImage(img,0,0,w,h);
+try{cb(cv.toDataURL('image/jpeg',0.72))}catch(e){cb(null)}
+};
+img.onerror=function(){cb(null)};
+img.src=String(rd.result||'');
+};
+rd.onerror=function(){cb(null)};
+rd.readAsDataURL(file);
+}
 function vEvolucao(){
 var hj=hojeIso(),hjD=parseIso(hj),seg=segunda(hjD);
 var rows='',i;
@@ -246,6 +264,17 @@ var stk=streak(),bstk=melhorStreak();
 var s='<div class="page"><div class="hero"><span class="eyebrow">Skin care · evolução</span><h1>Evolução semanal</h1></div>';
 s+='<div class="card"><div class="row"><b>🔥 Sequência atual</b><span class="grow"></span></div><div class="goalline"><b>'+stk+'</b><span>'+(stk===1?'dia seguido':'dias seguidos')+'</span></div><div class="mut small">Melhor sequência: '+bstk+' '+(bstk===1?'dia':'dias')+' · dia completo = manhã e noite</div></div>';
 s+='<div class="card"><div class="row"><b>Últimas 8 semanas</b><span class="grow"></span><span class="mut small">☀️ manhã · 🌙 noite</span></div>'+rows+'</div>';
+var sab=iso(addDays(seg,5)),fs=fotos(),cur=fs[sab]||'',ehSab=(hj===sab),sabD=parseIso(sab);
+var dtxt=sabD.getDate()+' de '+MESES[sabD.getMonth()];
+s+='<div class="card"><div class="row"><b>📷 Foto da semana</b><span class="grow"></span><span class="mut small">sábado, '+dtxt+'</span></div>';
+s+='<div class="mut small" style="margin:4px 0 10px">'+(ehSab?'Hoje é sábado — registre a foto da pele.':'O registro é no sábado; a foto que você colocar agora vale para sábado, '+dtxt+'.')+'</div>';
+if(cur){s+='<img class="fotoprev" src="'+cur+'" alt="Foto da pele"><div class="btns" style="margin-top:10px;justify-content:center"><label class="btn line" for="skFoto">Trocar foto</label><button class="btn line" data-fotorm="'+sab+'">Remover</button></div>'}
+else{s+='<label class="btn" for="skFoto">Escolher foto</label>'}
+s+='<input id="skFoto" type="file" accept="image/*" capture="user" style="display:none"></div>';
+var ks=Object.keys(fs).sort().reverse(),grid='',gi,kk,dk;
+if(!ks.length)grid='<div class="mut small" style="margin-top:8px">Nenhuma foto registrada ainda.</div>';
+else{grid='<div class="fotogrid">';for(gi=0;gi<ks.length;gi++){kk=ks[gi];dk=parseIso(kk);grid+='<div class="fotocell"><img src="'+fs[kk]+'" alt="Foto de '+kk+'"><span>sáb, '+dk.getDate()+' '+MESES[dk.getMonth()].slice(0,3)+'</span><button class="lnk" data-fotorm="'+kk+'">remover</button></div>'}grid+='</div>'}
+s+='<div class="card"><div class="row"><b>Fotos por sábado</b><span class="grow"></span><span class="mut small">'+ks.length+'</span></div>'+grid+'</div>';
 s+='</div>';return s;
 }
 function vAjustes(){
@@ -302,13 +331,14 @@ S=d;if(!S.log)S.log={};if(!S.leitura)S.leitura={ano:2027,meta:6,livros:[]};save(
 }catch(e){toast('Arquivo inválido')}
 }
 function onClick(e){
-var el=(e.target&&e.target.closest)?e.target.closest('[data-tab],[data-area],[data-dia],[data-aba],[data-tog],[data-godia],[data-bk],[data-bkin],[data-ndtog],[data-ndm],[data-ndrm],[data-hnav],[data-skip]'):null;
+var el=(e.target&&e.target.closest)?e.target.closest('[data-tab],[data-area],[data-dia],[data-aba],[data-tog],[data-godia],[data-bk],[data-bkin],[data-ndtog],[data-ndm],[data-ndrm],[data-hnav],[data-skip],[data-fotorm]'):null;
 if(!el)return;
 if(el.hasAttribute('data-tab')){tab=el.getAttribute('data-tab');ndOpen=false;render(true);return}
 if(el.hasAttribute('data-area')){var na=el.getAttribute('data-area');if(na!==area){area=na;try{localStorage.setItem('equilibrium_area',area)}catch(e){};if(window.LIVROS&&window.LIVROS.reset)window.LIVROS.reset();tab=(area==='leitura'?'lresumo':'resumo');render(true)}return}
 if(el.hasAttribute('data-aba')){aba=el.getAttribute('data-aba');ndOpen=false;render(false);return}
 if(el.hasAttribute('data-tog')){toggle(dia,aba,el.getAttribute('data-tog'));render(false);return}
 if(el.hasAttribute('data-skip')){toggleSkip(dia,aba,el.getAttribute('data-skip'));render(false);return}
+if(el.hasAttribute('data-fotorm')){var fk=el.getAttribute('data-fotorm'),fs2=fotos();if(fs2[fk]){delete fs2[fk];save();toast('Foto removida');render(false)}return}
 if(el.hasAttribute('data-ndtog')){ndOpen=!ndOpen;render(false);return}
 if(el.hasAttribute('data-ndm')){setNd(dia,aba,el.getAttribute('data-ndm'));ndOpen=false;toast('Registrado: hoje não deu');render(false);return}
 if(el.hasAttribute('data-ndrm')){setNd(dia,aba,'');toast('Desmarcado');render(false);return}
@@ -319,6 +349,15 @@ if(el.hasAttribute('data-bk')){baixarBk();return}
 if(el.hasAttribute('data-bkin')){var f=document.getElementById('bkFile');if(f){f.value='';f.click()}return}
 }
 function onChange(e){
+if(e.target&&e.target.id==='skFoto'){
+var ff=e.target.files&&e.target.files[0];if(!ff)return;
+comprimirFoto(ff,function(u){
+if(!u){toast('Não consegui usar essa foto');return}
+var fsx=fotos(),sk=iso(addDays(segunda(parseIso(hojeIso())),5));
+fsx[sk]=u;save();render(false);toast('Foto salva');
+});
+return;
+}
 if(e.target&&e.target.id==='bkFile'){
 var f=e.target.files&&e.target.files[0];if(!f)return;
 var rd=new FileReader();
