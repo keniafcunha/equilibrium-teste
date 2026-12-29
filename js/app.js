@@ -281,7 +281,7 @@ function vAjustes(){
 var s='';
 s+='<div class="page">';
 s+='<div class="hero"><span class="eyebrow">Equilibrium</span><h1>Ajustes</h1></div>';
-s+='<div class="card"><b>Backup</b><p class="mut small" style="margin:6px 0 12px">Seus registros ficam salvos só neste celular. Baixe uma cópia para guardar ou restaurar em outro aparelho.</p><div class="btns"><button class="btn" data-bk>Baixar backup</button><button class="btn line" data-bkin>Restaurar</button></div><input id="bkFile" type="file" accept="*/*" style="display:none"></div>';
+s+='<div class="card"><b>Backup</b><p class="mut small" style="margin:6px 0 12px">Seus registros ficam salvos só neste celular. Baixe uma cópia para guardar ou restaurar em outro aparelho.</p><div class="btns"><button class="btn" data-bk>Baixar backup</button><button class="btn line" data-bkin>Restaurar</button></div><input id="bkFile" type="file" style="display:none"></div>';
 s+='<div class="card"><b>Sobre</b><p class="mut small" style="margin:6px 0 0">Equilibrium · skin care e leitura · versão '+VER+'</p></div>';
 s+='</div>';
 return s;
