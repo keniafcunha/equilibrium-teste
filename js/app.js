@@ -286,7 +286,7 @@ function vAjustes(){
 var s='';
 s+='<div class="page">';
 s+='<div class="hero"><span class="eyebrow">Equilibrium</span><h1>Ajustes</h1></div>';
-s+='<div class="card"><b>Backup</b><p class="mut small" style="margin:6px 0 12px">Seus registros ficam salvos só neste celular. Baixe uma cópia para guardar ou restaurar em outro aparelho.</p><div class="btns"><button class="btn" data-bk>Baixar backup</button><button class="btn line" data-bkin>Restaurar</button></div><input id="bkFile" type="file" style="display:none"><details class="bkalt" style="margin-top:12px"><summary class="mut small">O arquivo não aparece para escolher? Cole o texto do backup</summary><textarea id="bkTxt" rows="3" placeholder="Abra o arquivo de backup, copie todo o texto e cole aqui"></textarea><button class="btn line" data-bkgo>Restaurar do texto</button></details><div class=\"mut small\" style=\"margin-top:10px\">'+(S.restaurado?'Última restauração: '+fmtQuando(S.restaurado):'Nenhuma restauração realizada ainda')+'</div></div>';
+s+='<div class="card"><b>Backup</b><p class="mut small" style="margin:6px 0 12px">Seus registros ficam salvos só neste celular. Baixe uma cópia para guardar ou restaurar em outro aparelho.</p><div class="btns"><button class="btn" data-bk>Baixar backup</button><button class="btn line" data-bkin>Restaurar</button></div><div class="btns" style="margin-top:8px"><button class="btn line" data-bkcopy>Copiar backup</button><button class="btn line" data-bkpaste>Colar backup</button></div><input id="bkFile" type="file" style="display:none"><details class="bkalt" style="margin-top:12px"><summary class="mut small">O arquivo não aparece para escolher? Cole o texto do backup</summary><textarea id="bkTxt" rows="3" placeholder="Abra o arquivo de backup, copie todo o texto e cole aqui"></textarea><button class="btn line" data-bkgo>Restaurar do texto</button></details><div class=\"mut small\" style=\"margin-top:10px\">'+(S.restaurado?'Última restauração: '+fmtQuando(S.restaurado):'Nenhuma restauração realizada ainda')+'</div></div>';
 s+='<div class="card"><b>Sobre</b><p class="mut small" style="margin:6px 0 0">Equilibrium · skin care e leitura · versão '+VER+'</p></div>';
 s+='</div>';
 return s;
@@ -319,8 +319,9 @@ var hv='';if(tab==='resumo')hv=vResumo();else if(tab==='ajustes')hv=vAjustes();e
 v.innerHTML=hv;
 if(reset){try{window.scrollTo(0,0)}catch(e){}}
 }
+function bkTxt(){return JSON.stringify({app:'Equilibrium',tipo:'skin',versao:VER,em:new Date().toISOString(),dados:S},null,1)}
 function baixarBk(){
-var txt=JSON.stringify({app:'Equilibrium',tipo:'skin',versao:VER,em:new Date().toISOString(),dados:S},null,1);
+var txt=bkTxt();
 var b=new Blob([txt],{type:'text/plain;charset=utf-8'});
 var u=URL.createObjectURL(b);
 var a=document.createElement('a');a.href=u;a.download='equilibrium-backup-'+hojeIso()+'.txt';
@@ -339,7 +340,7 @@ S=d;if(!S.log)S.log={};if(!S.leitura)S.leitura={ano:2027,meta:6,livros:[]};S.res
 }catch(e){toast('Arquivo inválido')}
 }
 function onClick(e){
-var el=(e.target&&e.target.closest)?e.target.closest('[data-tab],[data-area],[data-dia],[data-aba],[data-tog],[data-godia],[data-bk],[data-bkin],[data-ndtog],[data-ndm],[data-ndrm],[data-hnav],[data-skip],[data-fotorm],[data-bkgo]'):null;
+var el=(e.target&&e.target.closest)?e.target.closest('[data-tab],[data-area],[data-dia],[data-aba],[data-tog],[data-godia],[data-bk],[data-bkin],[data-ndtog],[data-ndm],[data-ndrm],[data-hnav],[data-skip],[data-fotorm],[data-bkgo],[data-bkcopy],[data-bkpaste]'):null;
 if(!el)return;
 if(el.hasAttribute('data-tab')){tab=el.getAttribute('data-tab');ndOpen=false;render(true);return}
 if(el.hasAttribute('data-area')){var na=el.getAttribute('data-area');if(na!==area){area=na;try{localStorage.setItem('equilibrium_area',area)}catch(e){};if(window.LIVROS&&window.LIVROS.reset)window.LIVROS.reset();tab=(area==='leitura'?'lresumo':'resumo');render(true)}return}
@@ -355,6 +356,8 @@ if(el.hasAttribute('data-godia')){var g=el.getAttribute('data-godia');if(g>hojeI
 if(el.hasAttribute('data-dia')){if(el.disabled)return;var nk=iso(addDays(parseIso(dia),+el.getAttribute('data-dia')));if(nk>hojeIso())return;dia=nk;render(true);return}
 if(el.hasAttribute('data-bk')){baixarBk();return}
 if(el.hasAttribute('data-bkin')){var f=document.getElementById('bkFile');if(f){f.value='';f.click()}return}
+if(el.hasAttribute('data-bkcopy')){var tk=bkTxt();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(tk).then(function(){toast('Backup copiado')},function(){toast('Não consegui copiar')})}else{toast('Não consegui copiar')}return}
+if(el.hasAttribute('data-bkpaste')){if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(function(t){if(!t||!t.trim()){toast('A área de transferência está vazia');return}var tx=document.getElementById('bkTxt');if(tx)tx.value=t;restaurar(t)},function(){toast('Não consegui ler a área de transferência — cole no campo abaixo')})}else{toast('Cole o texto no campo abaixo')}return}
 if(el.hasAttribute('data-bkgo')){var ta=document.getElementById('bkTxt');var tv=ta?ta.value:'';if(!tv||!tv.trim()){toast('Cole o texto do backup primeiro');return}restaurar(tv);return}
 }
 function onChange(e){
