@@ -281,7 +281,7 @@ function vAjustes(){
 var s='';
 s+='<div class="page">';
 s+='<div class="hero"><span class="eyebrow">Equilibrium</span><h1>Ajustes</h1></div>';
-s+='<div class="card"><b>Backup</b><p class="mut small" style="margin:6px 0 12px">Seus registros ficam salvos só neste celular. Baixe uma cópia para guardar ou restaurar em outro aparelho.</p><div class="btns"><button class="btn" data-bk>Baixar backup</button><button class="btn line" data-bkin>Restaurar</button></div><input id="bkFile" type="file" style="display:none"></div>';
+s+='<div class="card"><b>Backup</b><p class="mut small" style="margin:6px 0 12px">Seus registros ficam salvos só neste celular. Baixe uma cópia para guardar ou restaurar em outro aparelho.</p><div class="btns"><button class="btn" data-bk>Baixar backup</button><button class="btn line" data-bkin>Restaurar</button></div><input id="bkFile" type="file" style="display:none"><details class="bkalt" style="margin-top:12px"><summary class="mut small">O arquivo não aparece para escolher? Cole o texto do backup</summary><textarea id="bkTxt" rows="3" placeholder="Abra o arquivo de backup, copie todo o texto e cole aqui"></textarea><button class="btn line" data-bkgo>Restaurar do texto</button></details></div>';
 s+='<div class="card"><b>Sobre</b><p class="mut small" style="margin:6px 0 0">Equilibrium · skin care e leitura · versão '+VER+'</p></div>';
 s+='</div>';
 return s;
@@ -334,7 +334,7 @@ S=d;if(!S.log)S.log={};if(!S.leitura)S.leitura={ano:2027,meta:6,livros:[]};save(
 }catch(e){toast('Arquivo inválido')}
 }
 function onClick(e){
-var el=(e.target&&e.target.closest)?e.target.closest('[data-tab],[data-area],[data-dia],[data-aba],[data-tog],[data-godia],[data-bk],[data-bkin],[data-ndtog],[data-ndm],[data-ndrm],[data-hnav],[data-skip],[data-fotorm]'):null;
+var el=(e.target&&e.target.closest)?e.target.closest('[data-tab],[data-area],[data-dia],[data-aba],[data-tog],[data-godia],[data-bk],[data-bkin],[data-ndtog],[data-ndm],[data-ndrm],[data-hnav],[data-skip],[data-fotorm],[data-bkgo]'):null;
 if(!el)return;
 if(el.hasAttribute('data-tab')){tab=el.getAttribute('data-tab');ndOpen=false;render(true);return}
 if(el.hasAttribute('data-area')){var na=el.getAttribute('data-area');if(na!==area){area=na;try{localStorage.setItem('equilibrium_area',area)}catch(e){};if(window.LIVROS&&window.LIVROS.reset)window.LIVROS.reset();tab=(area==='leitura'?'lresumo':'resumo');render(true)}return}
@@ -350,6 +350,7 @@ if(el.hasAttribute('data-godia')){var g=el.getAttribute('data-godia');if(g>hojeI
 if(el.hasAttribute('data-dia')){if(el.disabled)return;var nk=iso(addDays(parseIso(dia),+el.getAttribute('data-dia')));if(nk>hojeIso())return;dia=nk;render(true);return}
 if(el.hasAttribute('data-bk')){baixarBk();return}
 if(el.hasAttribute('data-bkin')){var f=document.getElementById('bkFile');if(f){f.value='';f.click()}return}
+if(el.hasAttribute('data-bkgo')){var ta=document.getElementById('bkTxt');var tv=ta?ta.value:'';if(!tv||!tv.trim()){toast('Cole o texto do backup primeiro');return}restaurar(tv);return}
 }
 function onChange(e){
 if(e.target&&e.target.id==='skFoto'){
