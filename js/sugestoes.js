@@ -84,7 +84,6 @@ var hj=hojeIso();
 var s='<style>'+CSS+'</style><div class="page">';
 s+='<div class="hero"><span class="eyebrow">Leitura · sugestões</span><h1>Sugestões de leitura</h1></div>';
 s+='<div class="sugtop"><button class="sugadd" data-sugren>🔄 Renovar sugestões</button><span class="sugem">'+(sug().em?'Atualizada em '+br(sug().em):'')+'</span></div>';
-s+='<p class="sugem" style="margin:0 2px 8px">As sugestões já olham a sua Estante e as notas: livro que você já tem não aparece, e autor que você deu 4★ ou mais vem primeiro.</p>';
 for(var g=0;g<D.length;g++){
 var G=D[g];
 if(G.sec.indexOf('Adaptações')===0){
