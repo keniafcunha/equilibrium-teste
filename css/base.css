@@ -155,3 +155,9 @@ textarea.inp{min-height:96px;resize:vertical}
 .step.skip .stx b{text-decoration:line-through;opacity:.6}
 .stepskip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;font:inherit;font-size:12px;font-weight:700;color:var(--mut);padding:6px 10px;white-space:nowrap}
 .step.skip .stepskip{background:#fde8e4;border-color:transparent;color:#b3261e}
+.fotoprev{display:block;width:100%;max-width:260px;border-radius:18px;border:1px solid var(--line);margin:0 auto}
+label.btn{cursor:pointer;display:inline-block}
+.fotogrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.fotocell{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px}
+.fotocell img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px}
+.fotocell span{font-size:12px;color:var(--mut)}
