@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var VER='1.6';
+var VER='1.7';
 var KEY='equilibrium_skin_v1';
 var AUTOKEY='equilibrium_skin_auto';
 var DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
