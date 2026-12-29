@@ -21,6 +21,10 @@ var D=[
 {t:'Ugly Love',a:'Colleen Hoover',k:'Romance hot',d:'',n:'Da autora que você gosta: cenas quentes e uma história de dor e recomeço.',c:12856728}
 ]}
 ];
+var FLAT=[];
+function cov(x){return OL+x.c+'-L.jpg'}
+function leitura(){try{return window.EQ.ler()}catch(e){return {fila:[]}}}
+function inFila(t){var f=leitura().fila||[];for(var i=0;i<f.length;i++)if(String(f[i].titulo||'').toLowerCase()===String(t).toLowerCase())return true;return false}
 var CSS='.sugh{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.6;margin:18px 4px 8px}'
 +'.sugc{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin-bottom:10px}'
 +'.sugci{width:76px;height:112px;object-fit:cover;border-radius:8px;flex:0 0 auto;background:#efe9e1;display:block}'
@@ -29,15 +33,19 @@ var CSS='.sugh{font-size:12px;font-weight:800;letter-spacing:.07em;text-transfor
 +'.suga{font-size:12.5px;opacity:.65;margin-top:1px}'
 +'.sugk{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#efe9e1;color:#0f766e;align-self:flex-start;margin-top:6px}'
 +'.sugd{font-size:12.5px;font-weight:700;color:#0f766e;margin-top:6px}'
-+'.sugn{font-size:12.5px;opacity:.75;margin:6px 0 0;line-height:1.35}';
++'.sugn{font-size:12.5px;opacity:.75;margin:6px 0 0;line-height:1.35}'
++'.sugrow{margin-top:8px;display:flex}'
++'.sugadd{font-size:12.5px;font-weight:700;color:#0f766e;background:#ece5dc;border:0;border-radius:99px;padding:6px 12px}';
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function card(x){
-return '<div class="card sugc"><img class="sugci" loading="lazy" src="'+OL+x.c+'-L.jpg" alt="Capa de '+esc(x.t)+'" onerror="this.onerror=null;this.src=this.src.replace(\'-L.jpg\',\'-M.jpg\')"><div class="sugb"><b class="sugt">'+esc(x.t)+'</b><span class="suga">'+esc(x.a)+'</span><span class="sugk">'+esc(x.k)+'</span>'+(x.d?'<span class="sugd">'+esc(x.d)+'</span>':'')+'<p class="sugn">'+esc(x.n)+'</p></div></div>';
+var on=inFila(x.t),i=FLAT.push(x)-1;
+return '<div class="card sugc"><img class="sugci" loading="lazy" src="'+cov(x)+'" alt="Capa de '+esc(x.t)+'" onerror="this.onerror=null;this.src=this.src.replace(\'-L.jpg\',\'-M.jpg\')"><div class="sugb"><b class="sugt">'+esc(x.t)+'</b><span class="suga">'+esc(x.a)+'</span><span class="sugk">'+esc(x.k)+'</span>'+(x.d?'<span class="sugd">'+esc(x.d)+'</span>':'')+'<p class="sugn">'+esc(x.n)+'</p><div class="sugrow">'+(on?'<span class="flag ok">Na fila ✓</span>':'<button class="sugadd" data-sug="'+i+'">＋ Adicionar à fila</button>')+'</div></div></div>';
 }
 function view(){
+FLAT=[];
 var s='<style>'+CSS+'</style><div class="page">';
 s+='<div class="hero"><span class="eyebrow">Leitura · sugestões</span><h1>Sugestões de leitura</h1></div>';
-s+='<p class="mut small" style="margin:0 4px 4px">Montadas em 29/12/2026 a partir do seu gosto: Colleen Hoover e Rebecca Yarros. Só estreias novas, depois de abril de 2027. Sem terror.</p>';
+s+='<p class="mut small" style="margin:0 4px 4px">Montadas em 29/12/2026 a partir do seu gosto: Colleen Hoover e Rebecca Yarros. Só estreias novas, depois de abril de 2027. Sem terror. Toque em “Adicionar à fila” para guardar em Estante › Quero ler.</p>';
 for(var g=0;g<D.length;g++){
 s+='<div class="sugh">'+esc(D[g].sec)+'</div>';
 for(var i=0;i<D[g].it.length;i++)s+=card(D[g].it[i]);
@@ -45,5 +53,17 @@ for(var i=0;i<D[g].it.length;i++)s+=card(D[g].it[i]);
 s+='</div>';
 return s;
 }
+function add(t){
+if(!window.EQ)return;
+var x=FLAT[+t.getAttribute('data-sug')];if(!x)return;
+var l=leitura();if(!Array.isArray(l.fila))l.fila=[];
+if(inFila(x.t)){window.EQ.toast('Já está na fila');return}
+l.fila.push({id:Math.random().toString(36).slice(2,7)+Date.now().toString(36).slice(-3),titulo:x.t,autor:x.a,capa:cov(x)});
+window.EQ.save();window.EQ.render(false);window.EQ.toast('Na fila: '+x.t);
+}
+document.addEventListener('click',function(e){
+var t=e.target&&e.target.closest?e.target.closest('[data-sug]'):null;
+if(t)add(t);
+});
 window.SUG={view:view};
 })();
